@@ -8,7 +8,11 @@ import LoginPage from './pages/LoginPage'
 import MisHorasPage from './pages/MisHorasPage'
 import MisProyectosPage from './pages/MisProyectosPage'
 import ResumenAnualPage from './pages/ResumenAnualPage'
-import Placeholder from './pages/Placeholder'
+import AsignacionesPage from './pages/admin/AsignacionesPage'
+import ConfiguracionPage from './pages/admin/ConfiguracionPage'
+import GestionProyectosPage from './pages/admin/GestionProyectosPage'
+import ImputacionesAdminPage from './pages/admin/ImputacionesAdminPage'
+import InformesPage from './pages/admin/InformesPage'
 
 function RequireAdmin({ children }: { children: ReactNode }) {
   const { isAdmin } = useAuth()
@@ -32,11 +36,11 @@ function AppRoutes() {
         <Route path="resumen" element={<ResumenAnualPage />} />
         <Route path="proyectos" element={<MisProyectosPage />} />
         <Route path="admin">
-          <Route path="proyectos" element={<RequireAdmin><Placeholder title="Gestión de proyectos" fase="fase 5" /></RequireAdmin>} />
-          <Route path="asignaciones" element={<RequireAdmin><Placeholder title="Asignaciones" fase="fase 5" /></RequireAdmin>} />
-          <Route path="imputaciones" element={<RequireAdmin><Placeholder title="Imputaciones de usuarios" fase="fase 5" /></RequireAdmin>} />
-          <Route path="informes" element={<RequireAdmin><Placeholder title="Informes" fase="fase 5" /></RequireAdmin>} />
-          <Route path="configuracion" element={<RequireAdmin><Placeholder title="Configuración" fase="fase 5" /></RequireAdmin>} />
+          <Route path="proyectos" element={<RequireAdmin><GestionProyectosPage /></RequireAdmin>} />
+          <Route path="asignaciones" element={<RequireAdmin><AsignacionesPage /></RequireAdmin>} />
+          <Route path="imputaciones" element={<RequireAdmin><ImputacionesAdminPage /></RequireAdmin>} />
+          <Route path="informes" element={<RequireAdmin><InformesPage /></RequireAdmin>} />
+          <Route path="configuracion" element={<RequireAdmin><ConfiguracionPage /></RequireAdmin>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

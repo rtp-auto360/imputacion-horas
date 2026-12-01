@@ -102,3 +102,80 @@ export type ProyectoForm = {
   fechaDesde?: string
   fechaHasta?: string
 }
+
+// ---------- Administración ----------
+
+export type ProyectoAdminRow = {
+  id: number
+  codigo: string | null
+  nombre: string
+  cliente: string | null
+  fase: string | null
+  descripcion: string | null
+  tipo: TipoProyecto
+  propietarioEmail: string | null
+  propietarioNombre: string | null
+  fechaDesde: string | null
+  fechaHasta: string | null
+  usuarios: number
+  horas: number
+  creadoEn: string
+}
+
+export type ImpactoBorrado = { proyectoId: number; nombre: string; imputaciones: number; horas: number; usuarios: number }
+
+export type AsignacionRow = {
+  proyectoId: number
+  codigo: string | null
+  proyecto: string
+  fechaDesde: string | null
+  fechaHasta: string | null
+  usuarioEmail: string
+  usuarioNombre: string | null
+  asignadoEn: string
+  asignadoPor: string
+}
+
+export type ImputacionAdminRow = {
+  id: number
+  fecha: string
+  usuarioEmail: string
+  usuarioNombre: string | null
+  proyectoId: number
+  codigo: string | null
+  proyecto: string
+  cliente: string | null
+  fase: string | null
+  tipo: TipoProyecto
+  horasImputadas: number
+  horasRectificadas: number
+  rectificada: boolean
+  rectificadoPor: string | null
+  rectificadoEn: string | null
+}
+
+export type InformeRow = {
+  proyectoId: number | null
+  codigo: string | null
+  proyecto: string | null
+  cliente: string | null
+  fase: string | null
+  tipo: TipoProyecto | null
+  usuarioEmail: string | null
+  usuarioNombre: string | null
+  dias: number
+  proyectos: number | null
+  usuarios: number | null
+  horasImputadas: number
+  horas: number
+}
+
+export type IntranetDbCheck = { ok: boolean; path: string; mensaje: string; usuarios: number | null; usuariosConRol: number | null }
+
+export type Configuracion = {
+  intranetDbPath: string | null
+  intranetDbPathRespaldo: string
+  maxHorasDia: number
+  permitirFinDeSemana: boolean
+  estadoIntranet: IntranetDbCheck
+}

@@ -165,12 +165,12 @@ Notas técnicas:
 - [x] 4.5 Mis proyectos (CRUD personales + generales asignados con fechas).
 
 ### Fase 5 — Pantallas de administrador
-- [ ] 5.1 Gestión de proyectos: pestañas Generales / Personales (filtro por usuario, borrado con aviso de horas).
-- [ ] 5.2 Asignaciones (por proyecto y por usuario, selección múltiple).
-- [ ] 5.3 Imputaciones de usuarios con columnas imputadas vs rectificadas y edición.
-- [ ] 5.4 Informes por proyecto (usuarios y horas) y por persona.
-- [ ] 5.5 Impersonación ("Ver como…" + banner).
-- [ ] 5.6 Configuración.
+- [x] 5.1 Gestión de proyectos: pestañas Generales / Personales (filtro por usuario, borrado con aviso de horas).
+- [x] 5.2 Asignaciones (por proyecto y por usuario, selección múltiple).
+- [x] 5.3 Imputaciones de usuarios con columnas imputadas vs rectificadas y edición.
+- [x] 5.4 Informes por proyecto (usuarios y horas) y por persona.
+- [x] 5.5 Impersonación ("Ver como…" + banner).
+- [x] 5.6 Configuración.
 
 ### Fase 6 — Calidad y entrega
 - [ ] 6.1 Tests de backend (reglas de negocio, autorización, impersonación).

@@ -126,7 +126,9 @@ export function DataTable<T>({
     <div className="data-table">
       <div className="table-meta">
         <span className="table-count">
-          {isFiltered ? `${filtered.toLocaleString('es-ES')} de ${total.toLocaleString('es-ES')} registros` : `${total.toLocaleString('es-ES')} registros`}
+          {isFiltered
+            ? `${filtered.toLocaleString('es-ES')} de ${total.toLocaleString('es-ES')} ${total === 1 ? 'registro' : 'registros'}`
+            : `${total.toLocaleString('es-ES')} ${total === 1 ? 'registro' : 'registros'}`}
         </span>
         <button className="btn-icon" onClick={exportXlsx} disabled={exporting || filtered === 0}
           title={isFiltered ? 'Exportar a Excel (filtrado)' : 'Exportar a Excel'} aria-label="Exportar a Excel">
@@ -180,7 +182,9 @@ export function DataTable<T>({
                   </td>
                 ))}
                 {actions && (
-                  <td className="td-actions" onClick={(e) => e.stopPropagation()}>{actions(row)}</td>
+                  <td className="td-actions" onClick={(e) => e.stopPropagation()}>
+                    <div className="td-actions-inner">{actions(row)}</div>
+                  </td>
                 )}
               </tr>
             ))}

@@ -102,6 +102,16 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - `ConfirmDialog`: si `onConfirm` lanza, el diálogo no se cierra y se da por hecho que el llamador ya mostró el error.
 - El resumen anual es una matriz de consulta, sin export ni filtros.
 
+### Pantallas de administración, fase 5 (2026-12-01)
+- Rutas: `/admin/proyectos` (pestañas Generales/Personales), `/admin/asignaciones` (Por proyecto / Por usuario / Todas), `/admin/imputaciones`, `/admin/informes`, `/admin/configuracion`. Todas detrás de `RequireAdmin` (rol efectivo: no accesibles mientras se impersona).
+- Componentes de admin reutilizables: `Tabs`, `SearchSelect` (desplegable con buscador para elegir usuario o proyecto; `emptyLabel` permite "Todos"), `CheckList` (casillas con buscador y marcar/desmarcar visibles), `DateRangeFilter` (desde/hasta con atajos). Listas de usuarios y generales con `lib/useUsuarios.ts`.
+- Asignaciones: se edita el conjunto completo y se guarda con un PUT (altas y bajas a la vez); muestra los cambios pendientes y permite descartarlos. La selección va en la URL (`?proyecto=` / `?usuario=`), y Gestión de proyectos enlaza ahí con el botón "Asignar usuarios".
+- Borrar un proyecto como admin: primero se pide `impacto` y el diálogo dice cuántas horas, imputaciones y usuarios se pierden; se borra con `?confirmar=true`.
+- Imputaciones de usuarios: por defecto, el mes actual. "Rectificar" abre un modal con las horas imputadas como referencia; "Deshacer rectificación" vuelve a las imputadas.
+- Informes: por defecto, el año actual. En "Por proyecto" y "Por persona", pulsar una fila abre el desglose (`agrupar=detalle` filtrado por proyecto o usuario).
+- Configuración: "Probar conexión" no guarda nada; al guardar se llama a `invalidateReglas()` para que el resto de pantallas relean el máximo diario y los fines de semana.
+- En DataTable, la columna de acciones se queda fija a la derecha (`position: sticky`) para que se vea aunque la tabla tenga scroll horizontal. Las acciones van dentro de un `div.td-actions-inner`: nunca poner `display: flex` en un `td`.
+
 ### Pruebas del backend
 - `imagenes/datos.xlsx` (no versionado, en `.gitignore`): datos reales de prueba del usuario. Hoja `datos` con columnas `codigo_proyecto, proyecto, fase, fecha_inicio, fecha_fin, cliente, usuario` (proyectos generales y su asignación a usuarios). Nunca subirlo al repositorio.
 - `tools/e2e_api.py`: batería de punta a punta (≈50 comprobaciones de reglas, permisos, impersonación e informes). Instrucciones en su cabecera. Ejecutarla tras cambiar reglas de negocio.

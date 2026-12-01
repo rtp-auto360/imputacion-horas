@@ -1,0 +1,76 @@
+# Horas por proyecto — guía para Claude
+
+Aplicación web de imputación de horas a proyectos (usuarios) con gestión e informes (administradores).
+Requisitos completos y plan por fases: [PLAN.md](PLAN.md). Marca las tareas `[x]` en PLAN.md al terminarlas.
+
+**Mantenimiento de este archivo:** cada decisión de diseño, regla de negocio o convención nueva que no sea obvia
+leyendo el código se apunta aquí (sección "Decisiones") en la misma sesión en que se toma, con fecha.
+Si una decisión cambia, se edita la entrada existente; no se acumulan contradicciones.
+
+## Stack y estructura
+
+- `backend/HorasProyecto.Api` — ASP.NET Core **.NET 9** (requisito explícito, aunque la Intranet usa .NET 10), EF Core + SQLite.
+- `frontend` — React 19 + TypeScript + Vite, react-router, MSAL (`@azure/msal-browser`), iconos `lucide-react`, fuente Inter (`@fontsource-variable/inter`).
+- Desarrollo: API `http://localhost:5090`, front `http://localhost:5190` (Vite hace proxy de `/api` y `/health`).
+- Repositorio: https://github.com/rtp-auto360/imputacion-horas.git (rama `main`).
+- Textos de UI, mensajes de error y nombres de dominio en **español**; código (tipos, métodos) puede mezclar nombres de dominio en español.
+
+## Despliegue
+
+- Producción en **IIS de una VM Windows de Azure** (sitio público, el mismo servidor que IntranetBerocam). El PC de desarrollo no tiene IIS.
+- Un único sitio IIS: la API sirve el front compilado desde `wwwroot` (`UseStaticFiles` + `MapFallbackToFile("index.html")`).
+- Secretos y rutas de la VM en `appsettings.Production.json` (no versionado): `Jwt:Key`, `Intranet:FallbackDbPath`, `ConnectionStrings:Horas`.
+- Cuando haya URL definitiva: actualizar la fila "Imputación horas" de la tabla `aplicaciones` de la Intranet (hoy apunta a elpais.com) y añadir la redirect URI SPA en Entra.
+
+## Autenticación y autorización
+
+- Entra ID con el registro de la Intranet: ClientId `9690d381-b489-4459-9a26-24205a60b7eb`, tenant `common`. Redirect URIs SPA necesarias: `http://localhost:5190` y la de producción.
+- Flujo (igual que IntranetBerocam): el front obtiene un id_token con MSAL → `POST /api/auth/login` → el back lo valida contra las claves de Entra y emite un **JWT propio** (HS256, `Jwt:Key` ≥ 32 caracteres).
+- Usuarios y roles se leen de la BD de IntranetBerocam (`intranet.db`) **en solo lectura**:
+  `usuarios(usuario_id, usuario = email, nombre, activo)`, `roles_app(rol_app_id, rol)`, `usuarios_rol(usuario_id, rol_app_id)`.
+- Acceso solo si el usuario existe, está activo y tiene un rol que empiece por `imputacion-horas`.
+  `imputacion-horas-admin` → Admin (prevalece); `imputacion-horas-usuario` → Usuario.
+- Los permisos se revalidan contra la Intranet en cada petición (con caché corta en memoria), no solo en el login: quitar el rol en la Intranet corta el acceso en ~1 minuto.
+- Ruta de `intranet.db`: valor `IntranetDbPath` de la tabla `configuracion` (editable por admin); si falta o no es válida se usa `Intranet:FallbackDbPath` de appsettings.
+
+## Decisiones
+
+### Dominio (2026-12-01)
+- La identidad de un usuario en la BD propia es su **email normalizado** (minúsculas), no el `usuario_id` de la Intranet, para no depender de esos IDs si la BD de la Intranet cambia. Se guarda también el nombre como snapshot.
+- Imputación única por (proyecto, usuario, fecha). Horas en múltiplos de 0,5 y > 0. Se guardan como `double` (0,5 es exacto en binario; SQLite no agrega `decimal`).
+- `horas_imputadas` = lo que puso el consultor; `horas_rectificadas` = valor vigente. Al crear, ambos iguales.
+- **Rectificar** = un admin cambia `horas_rectificadas` de la imputación de otro usuario desde la pantalla de administración. Marca `rectificado_por/en` y la imputación queda **bloqueada** para el consultor. Todos los totales e informes usan `horas_rectificadas`.
+- **Impersonación**: el admin actúa *como* el usuario (lee y escribe con sus permisos y restricciones). Se envía en la cabecera `X-Impersonate-User: <email>`; solo la aceptan admins; las escrituras en impersonación cambian imputadas y rectificadas igual que el propio usuario (no cuentan como rectificación). La auditoría guarda el admin real y el usuario impersonado.
+- Proyectos imputables por un usuario: sus **personales** + los **generales asignados** a él y solo dentro de `[fecha_desde, fecha_hasta]`.
+- Proyecto: código, nombre, descripción. Fechas de validez solo en generales.
+- Usuario no puede borrar un proyecto personal con horas. Admin sí, previa confirmación con el total de horas, borrando también las imputaciones.
+- Límite diario: suma de todos los proyectos ≤ `MaxHorasDia` (config, por defecto 8). Fines de semana según `PermitirFinDeSemana` (config, por defecto false). Sin fechas futuras.
+- Eliminar "semanal" = borrar las imputaciones de ese proyecto en la semana visible.
+
+### Técnicas (2026-12-01)
+- Esquema con **migraciones de EF Core** (`dotnet ef`, herramienta local en `dotnet-tools.json` en la raíz), aplicadas al arrancar (`Database.Migrate()`). Nada de `EnsureCreated` ni parches SQL manuales.
+- Tablas de la BD propia en snake_case y español (`proyectos`, `imputaciones`, `proyecto_usuarios`, `auditoria`, `configuracion`).
+- **Tablas de la UI** (todas iguales): orden por cualquier columna, fila de filtros de texto por columna, scroll infinito de 100 en 100, contador "N registros" / "M de N registros" arriba a la izquierda, export .xlsx arriba a la derecha.
+  Backend: motor genérico (`Tables/`) que recibe `sort`, `dir`, `f.<columna>`, `offset`, `limit` y devuelve `{ total, filtered, items }`; el export usa el mismo pipeline con `format=xlsx` (ClosedXML). Filtrado/orden **en memoria en el servidor** sobre la proyección: el volumen esperado es pequeño (decenas de miles de filas). Revisar si se superan ~100k filas.
+- Errores de API: `{ "detail": "mensaje en español" }` con el código HTTP adecuado (excepción `ApiException`).
+- Toda escritura de negocio pasa por el servicio de auditoría (`auditoria`: entidad, id, acción, actor, impersonado, antes/después en JSON).
+
+### Backend fase 1 (2026-12-01)
+- Organización por carpetas de dominio: `Auth/`, `Intranet/`, `Configuracion/`, `Auditing/`, `Tables/`, `Data/` (entidades, DbContext, `Migrations/`), `Common/`.
+- El JWT propio solo lleva `sub` = email y `name`. El rol **no** va en el token: `CurrentUserMiddleware` lo resuelve en cada petición (`IntranetDirectory`, caché de 60 s) y añade un claim de rol efectivo (`admin`/`usuario`), así que `[Authorize(Roles = Roles.Admin)]` funciona. El servicio scoped `CurrentUser` expone el usuario efectivo (`Email`, `Rol`) y el real (`RealEmail`, `RealRol`).
+- Mientras un admin impersona a un usuario, su rol efectivo es el del usuario: los endpoints de admin le devuelven 403 (ve exactamente lo que vería el usuario). Para volver a administrar, el front quita la cabecera.
+- Un rol de la Intranet que empiece por `imputacion-horas` y no sea `-admin` da acceso como Usuario.
+- `IntranetDirectory` abre `intranet.db` con `Mode=ReadOnly` y **sin pooling** (no retener el archivo, la Intranet puede sustituirlo). `SetConfiguredPath` limpia sus cachés; se llama al arrancar y al guardar la configuración.
+- Al guardar la configuración, una ruta de Intranet que no se pueda abrir se rechaza (400); vacía = usar la de respaldo.
+- `GET /api/configuracion/reglas` (cualquier usuario) expone `maxHorasDia` y `permitirFinDeSemana` para validar en el front; el resto de `/api/configuracion` es solo admin.
+- Los `DateTime` se guardan en UTC; un value converter del DbContext restaura `Kind=Utc` al leer (SQLite lo pierde).
+- La API devuelve 404 para `/api/*` inexistentes y `index.html` para el resto de rutas (SPA), si existe `wwwroot`.
+- Versiones de paquetes fijadas (EF Core / JwtBearer 9.0.23), sin comodines.
+
+### Pruebas manuales del backend
+- No usar la `intranet.db` real para pruebas que necesiten roles: copiarla al scratchpad, asignar roles en la copia y arrancar la API con `Intranet__FallbackDbPath=<copia>`.
+- Para llamar a la API sin pasar por Microsoft se puede firmar un JWT HS256 con la `Jwt:Key` de `appsettings.Development.json` (`iss`/`aud` = `HorasProyecto`, `sub` = email).
+
+### Diseño de UI (2026-12-01)
+- Referencia: `imagenes/original-*.webp`. Menú lateral izquierdo con logo (`berocam_logo.svg`), cabecera beige claro (`--surface: #f3f1ea`), botones primarios negros, bordes finos y radios de 8–12 px. Tokens CSS en `frontend/src/index.css`.
+- Todos los botones llevan icono (lucide). Las secciones van en el menú lateral; en la cabecera solo navegación de periodo, "Añadir imputación" y "Ver como…" (admin).

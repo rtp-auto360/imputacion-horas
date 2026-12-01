@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+backend/HorasProyecto.Api/wwwroot/
+appsettings.Production.json
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# Varios
+.DS_Store
+Thumbs.db

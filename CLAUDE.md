@@ -17,10 +17,12 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 
 ## Despliegue
 
-- Producción en **IIS de una VM Windows de Azure** (sitio público, el mismo servidor que IntranetBerocam). El PC de desarrollo no tiene IIS.
-- Un único sitio IIS: la API sirve el front compilado desde `wwwroot` (`UseStaticFiles` + `MapFallbackToFile("index.html")`).
-- Secretos y rutas de la VM en `appsettings.Production.json` (no versionado): `Jwt:Key`, `Intranet:FallbackDbPath`, `ConnectionStrings:Horas`.
-- Cuando haya URL definitiva: actualizar la fila "Imputación horas" de la tabla `aplicaciones` de la Intranet (hoy apunta a elpais.com) y añadir la redirect URI SPA en Entra.
+- Producción: **https://app3.berocam.com** (raíz de subdominio, sin subruta), en **IIS de una VM Windows de Azure** (el mismo servidor que IntranetBerocam). El PC de desarrollo no tiene IIS. Guía paso a paso: [DEPLOY.md](DEPLOY.md).
+- Un único sitio IIS: la API sirve el front compilado desde `wwwroot`. Orden obligatorio en `Program.cs`: `UseDefaultFiles` → `UseStaticFiles` → `UseRouting` → auth → endpoints. Si `UseRouting` no va explícito tras los estáticos, la ruta comodín del SPA se come `/assets/*.js` y la app no carga (lo cubre `SpaHostingTests`).
+- Publicar con `tools/publish.ps1` (pruebas + build del front + `dotnet publish` + copia a `wwwroot`). Es framework-dependent: la VM necesita el .NET 9 Hosting Bundle.
+- Secretos y rutas de la VM en `appsettings.Production.json` (no versionado ni publicado; plantilla en `appsettings.Production.example.json`): `Jwt:Key`, `Intranet:FallbackDbPath`, `ConnectionStrings:Horas` (apuntando a una carpeta de datos fuera del sitio). `appsettings.Development.json` está excluido de la publicación en el csproj.
+- `intranet.db` está en modo **WAL**: la identidad del pool de IIS necesita permiso de Modificar en su carpeta, aunque solo la lea (SQLite escribe `-shm`).
+- Pendiente al desplegar: redirect URI SPA `https://app3.berocam.com` en Entra y la URL de "Imputación horas" en la tabla `aplicaciones` de la Intranet (hoy apunta a elpais.com).
 
 ## Autenticación y autorización
 
@@ -113,6 +115,8 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - En DataTable, la columna de acciones se queda fija a la derecha (`position: sticky`) para que se vea aunque la tabla tenga scroll horizontal. Las acciones van dentro de un `div.td-actions-inner`: nunca poner `display: flex` en un `td`.
 
 ### Pruebas del backend
+- **`backend/HorasProyecto.Tests`** (xUnit, `dotnet test backend`): arrancan la API real con `WebApplicationFactory` (`TestApp`). Cada prueba tiene su BD propia temporal, una `intranet.db` de prueba generada con el mismo esquema y un reloj fijo (`FakeTimeProvider`, martes 01/12/2026, que no puede retroceder: la hora inicial se pasa al constructor). Usuarios de prueba en `TestApp` (admin, usuario, otro, sin rol, inactivo). Cubren auth, impersonación, reglas de imputación, proyectos, asignaciones, rectificación, informes, motor de tablas y hosting del SPA. Toda regla nueva lleva su prueba aquí.
+- Entorno `Testing` en las pruebas: no carga `appsettings.Development.json`, así que el login de desarrollo no existe.
 - `imagenes/datos.xlsx` (no versionado, en `.gitignore`): datos reales de prueba del usuario. Hoja `datos` con columnas `codigo_proyecto, proyecto, fase, fecha_inicio, fecha_fin, cliente, usuario` (proyectos generales y su asignación a usuarios). Nunca subirlo al repositorio.
 - `tools/e2e_api.py`: batería de punta a punta (≈50 comprobaciones de reglas, permisos, impersonación e informes). Instrucciones en su cabecera. Ejecutarla tras cambiar reglas de negocio.
 - No usar la `intranet.db` real para pruebas que necesiten roles: copiarla al scratchpad, asignar roles en la copia y arrancar la API con `Intranet__FallbackDbPath=<copia>` y `ConnectionStrings__Horas` apuntando a una BD temporal.

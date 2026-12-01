@@ -81,8 +81,11 @@ await using (var scope = app.Services.CreateAsyncScope())
 app.UseCors();
 
 // En producción la API sirve también el frontend compilado (wwwroot), en un único sitio IIS.
+// Los estáticos van ANTES de UseRouting: si el enrutado se resolviera primero, la ruta comodín del SPA
+// capturaría /assets/*.js y /berocam_logo.svg y StaticFiles no los serviría (devolvería index.html).
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseRouting();
 
 app.UseAuthentication();
 app.UseMiddleware<CurrentUserMiddleware>();
@@ -101,3 +104,6 @@ static string ResolveSqlitePath(WebApplicationBuilder builder)
     var source = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(cs).DataSource;
     return Path.IsPathRooted(source) ? source : Path.Combine(builder.Environment.ContentRootPath, source);
 }
+
+/// <summary>Visible para WebApplicationFactory en HorasProyecto.Tests.</summary>
+public partial class Program;

@@ -128,7 +128,7 @@ Notas técnicas:
 
 ### Fase 0 — Andamiaje
 - [x] 0.1 Crear solución: `backend/HorasProyecto.Api` (.NET 9) y `frontend` (Vite + React + TS), `git init`, `.gitignore`, README.
-- [ ] 0.2 Registro de app en Entra ID (o reutilizar el de la Intranet) y redirect URI del nuevo front.
+- [ ] 0.2 Registro de app en Entra ID (o reutilizar el de la Intranet) y redirect URI del nuevo front. *(Pendiente del usuario: SPA `http://localhost:5190` y `https://app3.berocam.com`.)*
 - [x] 0.3 Configuración por entorno (`appsettings`, `.env` del front), CORS, puertos.
 
 ### Fase 1 — Backend base
@@ -173,6 +173,6 @@ Notas técnicas:
 - [x] 5.6 Configuración.
 
 ### Fase 6 — Calidad y entrega
-- [ ] 6.1 Tests de backend (reglas de negocio, autorización, impersonación).
-- [ ] 6.2 Pruebas E2E de los flujos principales.
-- [ ] 6.3 Alta de la app en la tabla `aplicaciones` de la Intranet (URL real) y despliegue.
+- [x] 6.1 Tests de backend (reglas de negocio, autorización, impersonación). `backend/HorasProyecto.Tests`, 69 pruebas.
+- [ ] 6.2 Pruebas E2E de los flujos principales. *(Cubierto por `tools/e2e_api.py` (API) y pruebas manuales en navegador; sin tests automáticos de UI.)*
+- [ ] 6.3 Alta de la app en la tabla `aplicaciones` de la Intranet (URL real) y despliegue. *(Preparado: `tools/publish.ps1` + [DEPLOY.md](DEPLOY.md). Pendiente ejecutar en la VM.)*

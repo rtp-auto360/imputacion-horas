@@ -7,6 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Nunca publicar la configuración de desarrollo (clave JWT de desarrollo y login de desarrollo). -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+    <!-- La de producción vive solo en el servidor; el ejemplo sí se publica como referencia. -->
+    <Content Update="appsettings.Production.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.23" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">

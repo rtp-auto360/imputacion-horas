@@ -22,3 +22,6 @@ Thumbs.db
 
 # Datos de prueba locales (no versionar)
 imagenes/datos.xlsx
+
+# Salida de tools/publish.ps1
+publish/

@@ -23,6 +23,18 @@ npm run dev
 
 En Azure Portal (registro `9690d381-b489-4459-9a26-24205a60b7eb`), plataforma SPA, añadir la redirect URI `http://localhost:5190` y la de producción.
 
+## Pruebas
+
+```powershell
+dotnet test backend
+```
+
 ## Despliegue
 
-Producción en IIS en la VM Windows de Azure donde está la Intranet (no en el PC de desarrollo). La API sirve también el frontend compilado (`frontend/dist` → `wwwroot`), así que es un único sitio IIS. En la VM hay que configurar `appsettings.Production.json` con `Jwt:Key`, `Intranet:FallbackDbPath` (ruta de `intranet.db` en la VM) y `ConnectionStrings:Horas`.
+Producción en **https://app3.berocam.com**, en el IIS de la VM Windows de Azure donde está la Intranet. Un único sitio IIS: la API sirve también el frontend compilado.
+
+```powershell
+./tools/publish.ps1
+```
+
+Pasos completos (requisitos, configuración, permisos, Entra, actualizaciones y copias de seguridad): [DEPLOY.md](DEPLOY.md).

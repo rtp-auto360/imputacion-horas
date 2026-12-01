@@ -227,3 +227,103 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
   font-size: 12px; font-weight: 500; background: var(--surface-2); border: 1px solid var(--border);
 }
 .badge-general { background: var(--surface); }
+
+/* ---------- Formularios de modal ---------- */
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 13px; font-weight: 500; }
+.field-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+textarea.input { resize: vertical; }
+.input-code { text-transform: uppercase; }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.hint { font-size: 12px; color: var(--text-muted); }
+.hint-error { color: var(--danger); }
+.checkbox { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.modal-sub { margin: -6px 0 12px; }
+.footer-total { margin-right: auto; align-self: center; }
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .span-2 { grid-column: auto; }
+}
+
+/* ---------- Panel de contexto ---------- */
+.context-panel { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface); }
+.context-panel.loading { align-items: center; color: var(--text-muted); }
+.context-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat { display: flex; flex-direction: column; }
+.stat-value { font-size: 20px; font-weight: 600; }
+.stat-label { font-size: 12px; color: var(--text-muted); }
+.context-range { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+
+/* ---------- Modal Modificar: días ---------- */
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 16px; }
+.day-list { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; }
+.day-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.day-list .day-cell { display: grid; grid-template-columns: 170px auto 1fr; align-items: center; padding: 6px 10px; border: 0; border-radius: 6px; }
+.day-list .day-cell:nth-child(odd) { background: var(--surface-2); }
+.day-cell.weekend { background: var(--surface-2); }
+.day-cell.blocked .day-label { color: var(--text-muted); }
+.day-cell.error { border-color: var(--danger); }
+.day-label { font-size: 13px; font-weight: 500; text-transform: capitalize; }
+.day-input { display: flex; align-items: center; gap: 4px; color: var(--text-muted); }
+.day-hint { min-height: 16px; font-size: 11px; color: var(--text-muted); text-align: center; }
+.day-list .day-hint { text-align: left; }
+.day-cell.error .day-hint { color: var(--danger); }
+@media (max-width: 760px) {
+  .week-grid { grid-template-columns: repeat(2, 1fr); }
+  .day-list .day-cell { grid-template-columns: 1fr auto; }
+  .day-list .day-hint { grid-column: 1 / -1; }
+}
+
+/* ---------- Mis horas ---------- */
+.day-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px; }
+.day-strip-cell { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.day-strip-cell.weekend { background: var(--surface-2); }
+.day-strip-cell.today { border-color: var(--primary); }
+.day-strip-label { font-size: 12px; color: var(--text-muted); text-transform: capitalize; }
+.day-strip-value { font-size: 18px; font-weight: 600; }
+.day-strip-value small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.day-strip-cell.partial { box-shadow: inset 0 -3px 0 #f0c46a; }
+.day-strip-cell.full { box-shadow: inset 0 -3px 0 var(--success); }
+@media (max-width: 760px) { .day-strip { grid-template-columns: repeat(4, 1fr); } }
+
+.list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.project-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.project-list > .empty-state { border: 0; border-radius: 0; }
+.project-row + .project-row { border-top: 1px solid var(--border); }
+.project-main { display: grid; grid-template-columns: 24px 1fr auto auto; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+.project-main:hover { background: var(--surface-2); }
+.project-row.empty .project-title, .project-row.empty .project-hours { color: var(--text-muted); }
+.project-chevron { display: flex; color: var(--text-muted); }
+.project-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.project-title { display: flex; align-items: center; gap: 8px; font-weight: 500; flex-wrap: wrap; }
+.project-sub { font-size: 12px; color: var(--text-muted); }
+.project-hours { display: flex; flex-direction: column; align-items: flex-end; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.project-hours small { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+.row-actions { display: flex; gap: 2px; }
+.project-days { display: flex; flex-direction: column; gap: 2px; padding: 4px 14px 12px 50px; }
+.project-day { display: grid; grid-template-columns: 180px 1fr auto; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 6px; }
+.project-day:hover { background: var(--surface-2); }
+.project-day-date { text-transform: capitalize; }
+.project-day-hours { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.project-day-hours small { font-weight: 400; color: var(--text-muted); }
+@media (max-width: 640px) {
+  .project-days { padding-left: 14px; }
+  .project-day { grid-template-columns: 1fr auto auto; }
+}
+
+/* ---------- Matriz del resumen anual ---------- */
+.matrix { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.matrix th, .matrix td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.matrix thead th { font-weight: 500; color: var(--text-muted); text-transform: capitalize; }
+.matrix .matrix-name { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--bg); min-width: 220px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.matrix .matrix-total { font-weight: 600; background: var(--surface-2); }
+.matrix tfoot td { font-weight: 600; border-bottom: 0; background: var(--surface-2); }
+.matrix tbody tr:hover td { background: var(--surface-2); }
+.matrix .zero { color: var(--border-strong); }
+.period-label.year { min-width: 60px; }
+
+.lock-hint { display: inline-flex; padding: 0 8px; color: var(--text-muted); }

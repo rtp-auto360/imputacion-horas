@@ -158,11 +158,11 @@ Notas técnicas:
 - [x] 3.5 Componentes comunes: Modal, ConfirmDialog, selector de periodo semana/mes, input de horas (paso 0,5), toasts.
 
 ### Fase 4 — Pantallas de usuario
-- [ ] 4.1 Mis horas (semana/mes) + detalle diario por proyecto.
-- [ ] 4.2 Modal Añadir imputación con panel de contexto.
-- [ ] 4.3 Modal Modificar (rejilla de días) + eliminar diaria/semanal.
-- [ ] 4.4 Resumen anual con selector de año y conmutador mes/semana.
-- [ ] 4.5 Mis proyectos (CRUD personales + generales asignados con fechas).
+- [x] 4.1 Mis horas (semana/mes) + detalle diario por proyecto.
+- [x] 4.2 Modal Añadir imputación con panel de contexto.
+- [x] 4.3 Modal Modificar (rejilla de días) + eliminar diaria/semanal.
+- [x] 4.4 Resumen anual con selector de año y conmutador mes/semana.
+- [x] 4.5 Mis proyectos (CRUD personales + generales asignados con fechas).
 
 ### Fase 5 — Pantallas de administrador
 - [ ] 5.1 Gestión de proyectos: pestañas Generales / Personales (filtro por usuario, borrado con aviso de horas).

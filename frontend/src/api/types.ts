@@ -30,3 +30,75 @@ export type MiProyectoRow = {
 }
 
 export type ReglasImputacion = { maxHorasDia: number; permitirFinDeSemana: boolean }
+
+export type ProyectoImputable = {
+  id: number
+  codigo: string | null
+  nombre: string
+  cliente: string | null
+  fase: string | null
+  tipo: TipoProyecto
+  fechaDesde: string | null
+  fechaHasta: string | null
+}
+
+export type DiaImputacion = { id: number; fecha: string; horas: number; horasImputadas: number; rectificada: boolean }
+
+export type ProyectoPeriodo = {
+  proyectoId: number
+  codigo: string | null
+  nombre: string
+  cliente: string | null
+  fase: string | null
+  tipo: TipoProyecto
+  fechaDesde: string | null
+  fechaHasta: string | null
+  horas: number
+  horasImputadas: number
+  dias: DiaImputacion[]
+}
+
+export type ResumenPeriodo = {
+  desde: string
+  hasta: string
+  total: number
+  proyectos: ProyectoPeriodo[]
+  totalesDia: { fecha: string; horas: number }[]
+}
+
+export type Contexto = {
+  proyectoId: number
+  codigo: string | null
+  nombre: string
+  tipo: TipoProyecto
+  fechaDesde: string | null
+  fechaHasta: string | null
+  fecha: string
+  horasSemana: number
+  horasMes: number
+  horasTotal: number
+  horasDiaProyecto: number
+  horasDiaTotal: number
+  diaRectificado: boolean
+  maxHorasDia: number
+  permitirFinDeSemana: boolean
+}
+
+export type ResumenAnual = {
+  anio: number
+  agrupacion: 'mes' | 'semana'
+  periodos: { indice: number; etiqueta: string; desde: string; hasta: string }[]
+  filas: { proyectoId: number; codigo: string | null; nombre: string; tipo: TipoProyecto; valores: number[]; total: number }[]
+  totales: number[]
+  total: number
+}
+
+export type ProyectoForm = {
+  codigo: string
+  nombre: string
+  cliente: string
+  fase: string
+  descripcion: string
+  fechaDesde?: string
+  fechaHasta?: string
+}

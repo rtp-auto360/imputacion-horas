@@ -89,6 +89,19 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - **Login de desarrollo**: `POST /api/auth/dev-login {email}` solo existe con entorno Development **y** `Auth:DevLogin = true` (en `appsettings.Development.json`); si no, devuelve 404. La pantalla de login muestra "Entrar como" solo si `GET /api/auth/dev-login` responde 200. Nunca activarlo en producción.
 - Si el navegador muestra "Invalid hook call" tras instalar dependencias con Vite arrancado, es una optimización de dependencias antigua: reiniciar el servidor de Vite.
 
+### Pantallas de usuario, fase 4 (2026-12-01)
+- **Mis horas** (`pages/MisHorasPage`) no usa DataTable: es un resumen (lista de proyectos con total y detalle desplegable por día), no una tabla CRUD. DataTable se reserva para los listados CRUD y de consulta.
+- Muestra todos los proyectos imputables del periodo (también con 0 h) para poder imputar desde el lápiz; el check "Solo proyectos con horas" los filtra. En la vista semanal hay una franja con el total de cada día frente al máximo.
+- El periodo elegido (semana/mes) se guarda en `sessionStorage` (`hp.periodo`); una pestaña nueva arranca en la semana actual.
+- La papelera de la fila borra las horas del proyecto en el **periodo visible** (semana o mes); la del detalle borra un día.
+- Modal Modificar (`EditHorasModal`): rejilla de 7 días o lista del mes. Solo envía los días cambiados. Bloquea días futuros, fines de semana (según config), fuera de rango y rectificados (candado), y avisa si se supera el máximo diario sumando los otros proyectos.
+- El panel de contexto (`ContextPanel`) calcula siempre con la fecha de **hoy**: "semana en curso" y "mes actual" son los reales, no los del periodo visible.
+- `lib/reglas.ts` (`motivoBloqueo`) replica en el front las reglas del backend para avisar antes de guardar; el backend sigue siendo quien valida.
+- El modal Añadir consulta las horas ya imputadas el día elegido aunque esté fuera del periodo visible.
+- `ProyectoFormModal` sirve para personales y generales (`general` = código obligatorio y fechas de validez); se reutilizará en la gestión de admin.
+- `ConfirmDialog`: si `onConfirm` lanza, el diálogo no se cierra y se da por hecho que el llamador ya mostró el error.
+- El resumen anual es una matriz de consulta, sin export ni filtros.
+
 ### Pruebas del backend
 - `imagenes/datos.xlsx` (no versionado, en `.gitignore`): datos reales de prueba del usuario. Hoja `datos` con columnas `codigo_proyecto, proyecto, fase, fecha_inicio, fecha_fin, cliente, usuario` (proyectos generales y su asignación a usuarios). Nunca subirlo al repositorio.
 - `tools/e2e_api.py`: batería de punta a punta (≈50 comprobaciones de reglas, permisos, impersonación e informes). Instrucciones en su cabecera. Ejecutarla tras cambiar reglas de negocio.

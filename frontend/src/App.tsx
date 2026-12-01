@@ -5,7 +5,9 @@ import { AuthProvider, useAuth } from './auth/AuthContext'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
 import LoginPage from './pages/LoginPage'
+import MisHorasPage from './pages/MisHorasPage'
 import MisProyectosPage from './pages/MisProyectosPage'
+import ResumenAnualPage from './pages/ResumenAnualPage'
 import Placeholder from './pages/Placeholder'
 
 function RequireAdmin({ children }: { children: ReactNode }) {
@@ -26,8 +28,8 @@ function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Placeholder title="Mis horas" fase="fase 4" />} />
-        <Route path="resumen" element={<Placeholder title="Resumen anual" fase="fase 4" />} />
+        <Route index element={<MisHorasPage />} />
+        <Route path="resumen" element={<ResumenAnualPage />} />
         <Route path="proyectos" element={<MisProyectosPage />} />
         <Route path="admin">
           <Route path="proyectos" element={<RequireAdmin><Placeholder title="Gestión de proyectos" fase="fase 5" /></RequireAdmin>} />

@@ -7,6 +7,7 @@ type Props = {
   message: ReactNode
   confirmLabel?: string
   danger?: boolean
+  /** Si lanza, se considera que ya mostró el error y el diálogo no se cierra. */
   onConfirm: () => Promise<void> | void
   onClose: () => void
 }
@@ -19,6 +20,8 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirmar', dang
     try {
       await onConfirm()
       onClose()
+    } catch {
+      // onConfirm ya informó del error (toast); el diálogo sigue abierto para reintentar o cancelar.
     } finally {
       setBusy(false)
     }

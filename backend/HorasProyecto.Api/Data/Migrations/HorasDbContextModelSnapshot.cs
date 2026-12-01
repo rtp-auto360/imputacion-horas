@@ -159,8 +159,7 @@ namespace HorasProyecto.Api.Data.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("Codigo")
-                        .IsRequired()
-                        .HasMaxLength(50)
+                        .HasMaxLength(10)
                         .HasColumnType("TEXT")
                         .HasColumnName("codigo");
 
@@ -215,6 +214,10 @@ namespace HorasProyecto.Api.Data.Migrations
                         .HasColumnName("tipo");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasFilter("tipo = 'General'");
 
                     b.HasIndex("PropietarioEmail");
 

@@ -19,3 +19,6 @@ dist/
 # Varios
 .DS_Store
 Thumbs.db
+
+# Datos de prueba locales (no versionar)
+imagenes/datos.xlsx

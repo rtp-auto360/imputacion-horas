@@ -4,7 +4,9 @@ using HorasProyecto.Api.Auth;
 using HorasProyecto.Api.Common;
 using HorasProyecto.Api.Configuracion;
 using HorasProyecto.Api.Data;
+using HorasProyecto.Api.Imputaciones;
 using HorasProyecto.Api.Intranet;
+using HorasProyecto.Api.Proyectos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -34,6 +36,10 @@ builder.Services.AddSingleton<IntranetDirectory>();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<ConfiguracionService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<Calendario>();
+builder.Services.AddScoped<ProyectosService>();
+builder.Services.AddScoped<ImputacionesService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

@@ -43,6 +43,7 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - **Impersonación**: el admin actúa *como* el usuario (lee y escribe con sus permisos y restricciones). Se envía en la cabecera `X-Impersonate-User: <email>`; solo la aceptan admins; las escrituras en impersonación cambian imputadas y rectificadas igual que el propio usuario (no cuentan como rectificación). La auditoría guarda el admin real y el usuario impersonado.
 - Proyectos imputables por un usuario: sus **personales** + los **generales asignados** a él y solo dentro de `[fecha_desde, fecha_hasta]`.
 - Proyecto: código, nombre, descripción. Fechas de validez solo en generales.
+- **Código de proyecto** (2026-12-01): alfanumérico `[A-Z0-9]`, máximo 10 caracteres, se guarda en mayúsculas. **Obligatorio y único en generales** (índice único filtrado `tipo = 'General'`); opcional en personales (mismo formato si se indica, sin unicidad). Validación centralizada en `Data/ProyectoCodigo.Normalizar`.
 - Usuario no puede borrar un proyecto personal con horas. Admin sí, previa confirmación con el total de horas, borrando también las imputaciones.
 - Límite diario: suma de todos los proyectos ≤ `MaxHorasDia` (config, por defecto 8). Fines de semana según `PermitirFinDeSemana` (config, por defecto false). Sin fechas futuras.
 - Eliminar "semanal" = borrar las imputaciones de ese proyecto en la semana visible.
@@ -67,8 +68,22 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - La API devuelve 404 para `/api/*` inexistentes y `index.html` para el resto de rutas (SPA), si existe `wwwroot`.
 - Versiones de paquetes fijadas (EF Core / JwtBearer 9.0.23), sin comodines.
 
-### Pruebas manuales del backend
-- No usar la `intranet.db` real para pruebas que necesiten roles: copiarla al scratchpad, asignar roles en la copia y arrancar la API con `Intranet__FallbackDbPath=<copia>`.
+### API de negocio, fase 2 (2026-12-01)
+- Rutas: `/api/proyectos` (mis proyectos, CRUD de personales propios, `imputables`), `/api/imputaciones` (`resumen`, `contexto`, `anual`, crear, `PUT proyecto/{id}` para fijar días, borrar día y rango), `/api/admin/proyectos` (generales, personales, `impacto`, borrar con `?confirmar=true`), `/api/admin/asignaciones`, `/api/admin/imputaciones` (tabla y `rectificacion`), `/api/admin/informes/horas?agrupar=proyecto|usuario|detalle`.
+- Lógica en servicios (`ProyectosService`, `ImputacionesService`); los controladores admin sencillos usan el DbContext directamente.
+- "Hoy" es la fecha de Europe/Madrid (`Calendario.Hoy`), no la del servidor. Semanas de lunes a domingo; el resumen anual por semanas usa semanas ISO del año ISO.
+- Proyectos generales: `fecha_desde` obligatoria, `fecha_hasta` opcional (sin fin). No se puede cambiar el rango si deja fuera horas ya imputadas (409).
+- Un admin imputa con las mismas reglas que un usuario: para imputar en un general debe asignárselo.
+- Desasignar un proyecto no borra horas; esas horas siguen saliendo en el resumen del usuario, pero ya no puede modificarlas.
+- `PUT /api/imputaciones/proyecto/{id}` fija el valor de cada día enviado (null/0 = borrar), todo o nada. Los días sin cambios no se validan, para que la rejilla pueda reenviar días antiguos o futuros vacíos.
+- Imputación rectificada: el usuario no puede modificarla ni borrarla (409), y un borrado semanal que la incluya falla entero. El admin puede deshacer la rectificación (`DELETE .../rectificacion`), que restaura las horas imputadas. La rectificación admite 0–24 h y no aplica el límite diario.
+- Límite diario: se suman las horas rectificadas de los demás proyectos del día más las nuevas.
+- Periodos de resumen y edición por días: máximo 62 días.
+
+### Pruebas del backend
+- `imagenes/datos.xlsx` (no versionado, en `.gitignore`): datos reales de prueba del usuario. Hoja `datos` con columnas `codigo_proyecto, proyecto, fase, fecha_inicio, fecha_fin, cliente, usuario` (proyectos generales y su asignación a usuarios). Nunca subirlo al repositorio.
+- `tools/e2e_api.py`: batería de punta a punta (≈50 comprobaciones de reglas, permisos, impersonación e informes). Instrucciones en su cabecera. Ejecutarla tras cambiar reglas de negocio.
+- No usar la `intranet.db` real para pruebas que necesiten roles: copiarla al scratchpad, asignar roles en la copia y arrancar la API con `Intranet__FallbackDbPath=<copia>` y `ConnectionStrings__Horas` apuntando a una BD temporal.
 - Para llamar a la API sin pasar por Microsoft se puede firmar un JWT HS256 con la `Jwt:Key` de `appsettings.Development.json` (`iss`/`aud` = `HorasProyecto`, `sub` = email).
 
 ### Diseño de UI (2026-12-01)

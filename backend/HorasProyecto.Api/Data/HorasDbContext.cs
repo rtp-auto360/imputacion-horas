@@ -17,7 +17,8 @@ public sealed class HorasDbContext(DbContextOptions<HorasDbContext> options) : D
         model.Entity<Proyecto>(e =>
         {
             e.ToTable("proyectos");
-            e.Property(p => p.Codigo).HasMaxLength(50);
+            e.Property(p => p.Codigo).HasMaxLength(ProyectoCodigo.MaxLength);
+            e.HasIndex(p => p.Codigo).IsUnique().HasFilter("tipo = 'General'");
             e.Property(p => p.Nombre).HasMaxLength(200);
             e.Property(p => p.Descripcion).HasMaxLength(2000);
             e.Property(p => p.Tipo).HasConversion<string>().HasMaxLength(20);

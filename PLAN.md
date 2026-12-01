@@ -86,7 +86,7 @@ Reglas:
 
 ```
 proyectos
-  id, codigo?, nombre, descripcion?, tipo (General|Personal),
+  id, codigo (general: obligatorio, único, A-Z0-9 ≤10; personal: opcional), nombre, descripcion?, tipo (General|Personal),
   propietario_usuario_id? (personales), fecha_desde?, fecha_hasta? (generales),
   activo, creado_por, creado_en, modificado_por, modificado_en
 
@@ -140,15 +140,15 @@ Notas técnicas:
 - [x] 1.6 Infraestructura de listados: consulta genérica con sort/filtros por columna/paginación (offset 100) + exportación .xlsx (ClosedXML).
 
 ### Fase 2 — API de negocio
-- [ ] 2.1 Proyectos: CRUD personal (propietario) y general (admin), validaciones de borrado.
-- [ ] 2.2 Borrado admin con imputaciones (endpoint previo que devuelve horas imputadas + borrado en transacción).
-- [ ] 2.3 Asignaciones 1→N y N→1.
-- [ ] 2.4 Imputaciones: alta, edición en lote (semana), borrado diario/semanal; validación 0,5, rango de validez, unicidad, asignación.
-- [ ] 2.5 Consultas: totales semana/mes por proyecto, detalle diario, contexto (semana/mes/total) de un proyecto.
-- [ ] 2.6 Resumen anual (proyecto × mes / × semana ISO).
-- [ ] 2.7 Rectificación admin de imputaciones de otros usuarios.
-- [ ] 2.8 Informes admin por proyecto / persona / rango de fechas.
-- [ ] 2.9 Configuración: ruta BD Intranet + "probar conexión", máximo de horas/día, permitir fin de semana.
+- [x] 2.1 Proyectos: CRUD personal (propietario) y general (admin), validaciones de borrado.
+- [x] 2.2 Borrado admin con imputaciones (endpoint previo que devuelve horas imputadas + borrado en transacción).
+- [x] 2.3 Asignaciones 1→N y N→1.
+- [x] 2.4 Imputaciones: alta, edición en lote (semana), borrado diario/semanal; validación 0,5, rango de validez, unicidad, asignación.
+- [x] 2.5 Consultas: totales semana/mes por proyecto, detalle diario, contexto (semana/mes/total) de un proyecto.
+- [x] 2.6 Resumen anual (proyecto × mes / × semana ISO).
+- [x] 2.7 Rectificación admin de imputaciones de otros usuarios.
+- [x] 2.8 Informes admin por proyecto / persona / rango de fechas.
+- [x] 2.9 Configuración: ruta BD Intranet + "probar conexión", máximo de horas/día, permitir fin de semana.
 
 ### Fase 3 — Frontend base
 - [ ] 3.1 Tema visual (tokens de color, Inter, lucide-react), layout con menú lateral y cabecera.

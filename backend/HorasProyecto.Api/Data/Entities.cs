@@ -15,6 +15,8 @@ public sealed class Proyecto
     /// </summary>
     public string? Codigo { get; set; }
     public string Nombre { get; set; } = "";
+    public string? Cliente { get; set; }
+    public string? Fase { get; set; }
     public string? Descripcion { get; set; }
     public TipoProyecto Tipo { get; set; }
 

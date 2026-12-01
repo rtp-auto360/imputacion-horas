@@ -158,6 +158,11 @@ namespace HorasProyecto.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("id");
 
+                    b.Property<string>("Cliente")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("cliente");
+
                     b.Property<string>("Codigo")
                         .HasMaxLength(10)
                         .HasColumnType("TEXT")
@@ -176,6 +181,11 @@ namespace HorasProyecto.Api.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT")
                         .HasColumnName("descripcion");
+
+                    b.Property<string>("Fase")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("fase");
 
                     b.Property<DateOnly?>("FechaDesde")
                         .HasColumnType("TEXT")

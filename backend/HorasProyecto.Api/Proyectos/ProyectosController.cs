@@ -16,6 +16,8 @@ public sealed class ProyectosController(ProyectosService service) : ControllerBa
     [
         new("codigo", "Código", p => p.Codigo),
         new("nombre", "Nombre", p => p.Nombre),
+        new("cliente", "Cliente", p => p.Cliente),
+        new("fase", "Fase", p => p.Fase),
         new("descripcion", "Descripción", p => p.Descripcion),
         new("tipo", "Tipo", p => p.Tipo),
         new("fechaDesde", "Válido desde", p => p.FechaDesde),
@@ -65,6 +67,8 @@ public sealed class AdminProyectosController(ProyectosService service) : Control
     [
         new("codigo", "Código", p => p.Codigo),
         new("nombre", "Nombre", p => p.Nombre),
+        new("cliente", "Cliente", p => p.Cliente),
+        new("fase", "Fase", p => p.Fase),
         new("descripcion", "Descripción", p => p.Descripcion),
         new("fechaDesde", "Válido desde", p => p.FechaDesde),
         new("fechaHasta", "Válido hasta", p => p.FechaHasta),
@@ -78,6 +82,8 @@ public sealed class AdminProyectosController(ProyectosService service) : Control
         new("propietarioEmail", "Email", p => p.PropietarioEmail),
         new("codigo", "Código", p => p.Codigo),
         new("nombre", "Nombre", p => p.Nombre),
+        new("cliente", "Cliente", p => p.Cliente),
+        new("fase", "Fase", p => p.Fase),
         new("descripcion", "Descripción", p => p.Descripcion),
         new("horas", "Horas", p => p.Horas),
         new("creadoEn", "Creado", p => p.CreadoEn),

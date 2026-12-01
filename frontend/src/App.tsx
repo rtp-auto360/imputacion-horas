@@ -1,26 +1,55 @@
-import { CalendarDays, FolderKanban, LogOut, Plus } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider, useAuth } from './auth/AuthContext'
+import { Layout } from './components/Layout'
+import { ToastProvider } from './components/Toast'
+import LoginPage from './pages/LoginPage'
+import MisProyectosPage from './pages/MisProyectosPage'
+import Placeholder from './pages/Placeholder'
 
-// Esqueleto visual de la fase 0. El layout definitivo (menú, rutas, auth) llega en la fase 3.
+function RequireAdmin({ children }: { children: ReactNode }) {
+  const { isAdmin } = useAuth()
+  return isAdmin ? children : <Navigate to="/" replace />
+}
+
+function AppRoutes() {
+  const { ready, session } = useAuth()
+
+  if (!ready) {
+    return <div className="splash"><LoaderCircle size={28} className="spin" /></div>
+  }
+  if (!session) {
+    return <LoginPage />
+  }
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Placeholder title="Mis horas" fase="fase 4" />} />
+        <Route path="resumen" element={<Placeholder title="Resumen anual" fase="fase 4" />} />
+        <Route path="proyectos" element={<MisProyectosPage />} />
+        <Route path="admin">
+          <Route path="proyectos" element={<RequireAdmin><Placeholder title="Gestión de proyectos" fase="fase 5" /></RequireAdmin>} />
+          <Route path="asignaciones" element={<RequireAdmin><Placeholder title="Asignaciones" fase="fase 5" /></RequireAdmin>} />
+          <Route path="imputaciones" element={<RequireAdmin><Placeholder title="Imputaciones de usuarios" fase="fase 5" /></RequireAdmin>} />
+          <Route path="informes" element={<RequireAdmin><Placeholder title="Informes" fase="fase 5" /></RequireAdmin>} />
+          <Route path="configuracion" element={<RequireAdmin><Placeholder title="Configuración" fase="fase 5" /></RequireAdmin>} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  )
+}
+
 export default function App() {
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <img src="/berocam_logo.svg" alt="Berocam" className="logo" />
-        <nav>
-          <a className="nav-item active"><CalendarDays size={18} /> Mis horas</a>
-          <a className="nav-item"><FolderKanban size={18} /> Mis proyectos</a>
-        </nav>
-        <button className="btn-ghost sidebar-footer"><LogOut size={18} /> Cerrar sesión</button>
-      </aside>
-      <main className="content">
-        <header className="topbar">
-          <h1>Horas por proyecto</h1>
-          <button className="btn-primary"><Plus size={18} /> Añadir imputación</button>
-        </header>
-        <section className="body">
-          <p className="muted">Proyecto creado. Siguiente paso: autenticación y modelo de datos.</p>
-        </section>
-      </main>
-    </div>
+    <BrowserRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </ToastProvider>
+    </BrowserRouter>
   )
 }

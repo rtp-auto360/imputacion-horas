@@ -151,11 +151,11 @@ Notas técnicas:
 - [x] 2.9 Configuración: ruta BD Intranet + "probar conexión", máximo de horas/día, permitir fin de semana.
 
 ### Fase 3 — Frontend base
-- [ ] 3.1 Tema visual (tokens de color, Inter, lucide-react), layout con menú lateral y cabecera.
-- [ ] 3.2 MSAL + contexto de auth + rutas protegidas por rol + página "sin acceso".
-- [ ] 3.3 Cliente API (token, impersonación, errores).
-- [ ] 3.4 Componente **DataTable** reutilizable (sort, filtros, scroll infinito, contador, export xlsx).
-- [ ] 3.5 Componentes comunes: Modal, ConfirmDialog, selector de periodo semana/mes, input de horas (paso 0,5), toasts.
+- [x] 3.1 Tema visual (tokens de color, Inter, lucide-react), layout con menú lateral y cabecera.
+- [x] 3.2 MSAL + contexto de auth + rutas protegidas por rol + página "sin acceso". (Login real con Microsoft pendiente de probar: falta la redirect URI, tarea 0.2.)
+- [x] 3.3 Cliente API (token, impersonación, errores).
+- [x] 3.4 Componente **DataTable** reutilizable (sort, filtros, scroll infinito, contador, export xlsx).
+- [x] 3.5 Componentes comunes: Modal, ConfirmDialog, selector de periodo semana/mes, input de horas (paso 0,5), toasts.
 
 ### Fase 4 — Pantallas de usuario
 - [ ] 4.1 Mis horas (semana/mes) + detalle diario por proyecto.

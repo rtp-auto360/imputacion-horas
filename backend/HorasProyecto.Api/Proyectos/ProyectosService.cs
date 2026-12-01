@@ -6,18 +6,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HorasProyecto.Api.Proyectos;
 
-public sealed record ProyectoRequest(string? Codigo, string? Nombre, string? Descripcion, DateOnly? FechaDesde, DateOnly? FechaHasta);
+public sealed record ProyectoRequest(string? Codigo, string? Nombre, string? Cliente, string? Fase, string? Descripcion, DateOnly? FechaDesde, DateOnly? FechaHasta);
 
 /// <summary>Fila de "Mis proyectos": personales propios y generales asignados. Horas = las del usuario.</summary>
 public sealed record MiProyectoRow(
-    int Id, string? Codigo, string Nombre, string? Descripcion, string Tipo,
+    int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
     DateOnly? FechaDesde, DateOnly? FechaHasta, double Horas, bool Editable, bool Eliminable);
 
-public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, string Tipo, DateOnly? FechaDesde, DateOnly? FechaHasta);
+public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string Tipo, DateOnly? FechaDesde, DateOnly? FechaHasta);
 
 /// <summary>Fila de gestión de proyectos (admin). Horas = todas las de todos los usuarios.</summary>
 public sealed record ProyectoAdminRow(
-    int Id, string? Codigo, string Nombre, string? Descripcion, string Tipo,
+    int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
     string? PropietarioEmail, string? PropietarioNombre, DateOnly? FechaDesde, DateOnly? FechaHasta,
     int Usuarios, double Horas, DateTime CreadoEn);
 
@@ -54,7 +54,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         {
             horas.TryGetValue(p.Id, out var h);
             var personal = p.Tipo == TipoProyecto.Personal;
-            return new MiProyectoRow(p.Id, p.Codigo, p.Nombre, p.Descripcion, Texto(p.Tipo),
+            return new MiProyectoRow(p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Texto(p.Tipo),
                 p.FechaDesde, p.FechaHasta, h?.Horas ?? 0, personal, personal && (h?.Count ?? 0) == 0);
         }).ToList();
     }
@@ -71,7 +71,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         var list = await query.ToListAsync(ct);
         return list
             .OrderBy(p => p.Nombre, StringComparer.Create(Calendario.Es, true))
-            .Select(p => new ProyectoImputable(p.Id, p.Codigo, p.Nombre, Texto(p.Tipo), p.FechaDesde, p.FechaHasta))
+            .Select(p => new ProyectoImputable(p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, Texto(p.Tipo), p.FechaDesde, p.FechaHasta))
             .ToList();
     }
 
@@ -134,7 +134,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
 
         return await query
             .Select(p => new ProyectoAdminRow(
-                p.Id, p.Codigo, p.Nombre, p.Descripcion, p.Tipo == TipoProyecto.General ? TextoGeneral : TextoPersonal,
+                p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, p.Tipo == TipoProyecto.General ? TextoGeneral : TextoPersonal,
                 p.PropietarioEmail, p.PropietarioNombre, p.FechaDesde, p.FechaHasta,
                 p.Asignaciones.Count(),
                 p.Imputaciones.Sum(i => (double?)i.HorasRectificadas) ?? 0,
@@ -226,6 +226,8 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         }
 
         p.Codigo = ProyectoCodigo.Normalizar(r.Codigo, p.Tipo);
+        p.Cliente = TextoOpcional(r.Cliente, "El cliente", 200);
+        p.Fase = TextoOpcional(r.Fase, "La fase", 200);
         p.Nombre = nombre;
         p.Descripcion = descripcion;
 
@@ -247,6 +249,16 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             p.FechaDesde = null;
             p.FechaHasta = null;
         }
+    }
+
+    private static string? TextoOpcional(string? valor, string campo, int max)
+    {
+        var v = string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+        if (v?.Length > max)
+        {
+            throw ApiException.BadRequest($"{campo} no puede superar {max} caracteres.");
+        }
+        return v;
     }
 
     private async Task ComprobarCodigoGeneralUnicoAsync(string codigo, int? excluirId, CancellationToken ct)
@@ -296,6 +308,6 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
 
     private static object Snapshot(Proyecto p) => new
     {
-        p.Id, p.Codigo, p.Nombre, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta,
+        p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta,
     };
 }

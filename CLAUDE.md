@@ -42,7 +42,7 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - **Rectificar** = un admin cambia `horas_rectificadas` de la imputación de otro usuario desde la pantalla de administración. Marca `rectificado_por/en` y la imputación queda **bloqueada** para el consultor. Todos los totales e informes usan `horas_rectificadas`.
 - **Impersonación**: el admin actúa *como* el usuario (lee y escribe con sus permisos y restricciones). Se envía en la cabecera `X-Impersonate-User: <email>`; solo la aceptan admins; las escrituras en impersonación cambian imputadas y rectificadas igual que el propio usuario (no cuentan como rectificación). La auditoría guarda el admin real y el usuario impersonado.
 - Proyectos imputables por un usuario: sus **personales** + los **generales asignados** a él y solo dentro de `[fecha_desde, fecha_hasta]`.
-- Proyecto: código, nombre, descripción. Fechas de validez solo en generales.
+- Proyecto: código, nombre, **cliente**, **fase**, descripción. Fechas de validez solo en generales. Cliente y fase (añadidos el 2026-12-01 para cuadrar con `datos.xlsx`) son texto libre opcional (≤200) en todos los proyectos; salen en las tablas de proyectos, la vista semanal/mensual y los informes.
 - **Código de proyecto** (2026-12-01): alfanumérico `[A-Z0-9]`, máximo 10 caracteres, se guarda en mayúsculas. **Obligatorio y único en generales** (índice único filtrado `tipo = 'General'`); opcional en personales (mismo formato si se indica, sin unicidad). Validación centralizada en `Data/ProyectoCodigo.Normalizar`.
 - Usuario no puede borrar un proyecto personal con horas. Admin sí, previa confirmación con el total de horas, borrando también las imputaciones.
 - Límite diario: suma de todos los proyectos ≤ `MaxHorasDia` (config, por defecto 8). Fines de semana según `PermitirFinDeSemana` (config, por defecto false). Sin fechas futuras.
@@ -80,6 +80,15 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - Límite diario: se suman las horas rectificadas de los demás proyectos del día más las nuevas.
 - Periodos de resumen y edición por días: máximo 62 días.
 
+### Frontend, fase 3 (2026-12-01)
+- Estructura: `src/api` (cliente `api.*`, tipos espejo de los DTO), `src/auth` (MSAL + `AuthContext`), `src/components` (Layout/PageHeader/PageBody, DataTable, Modal, ConfirmDialog, Toast, HoursInput, PeriodNav, ImpersonateModal), `src/pages`, `src/lib` (fechas y formato).
+- Fechas en el front como strings ISO `yyyy-mm-dd` (helpers de `lib/dates.ts` con componentes locales, nunca `toISOString()`, que desplaza el día).
+- Token propio en `localStorage` (`hp.token`); email impersonado en `localStorage` (`hp.impersonate`) y enviado en cada petición como `X-Impersonate-User`. Un 401 cierra la sesión.
+- **Toda tabla de la app usa `components/DataTable`** contra un endpoint del `TableEngine`; no crear tablas a mano. Columnas con `kind` (`date`, `datetime`, `hours`, `number`) para el formato y la alineación.
+- Errores al usuario con `useToast().error(e)`; el mensaje viene del `detail` de la API.
+- **Login de desarrollo**: `POST /api/auth/dev-login {email}` solo existe con entorno Development **y** `Auth:DevLogin = true` (en `appsettings.Development.json`); si no, devuelve 404. La pantalla de login muestra "Entrar como" solo si `GET /api/auth/dev-login` responde 200. Nunca activarlo en producción.
+- Si el navegador muestra "Invalid hook call" tras instalar dependencias con Vite arrancado, es una optimización de dependencias antigua: reiniciar el servidor de Vite.
+
 ### Pruebas del backend
 - `imagenes/datos.xlsx` (no versionado, en `.gitignore`): datos reales de prueba del usuario. Hoja `datos` con columnas `codigo_proyecto, proyecto, fase, fecha_inicio, fecha_fin, cliente, usuario` (proyectos generales y su asignación a usuarios). Nunca subirlo al repositorio.
 - `tools/e2e_api.py`: batería de punta a punta (≈50 comprobaciones de reglas, permisos, impersonación e informes). Instrucciones en su cabecera. Ejecutarla tras cambiar reglas de negocio.
@@ -88,4 +97,5 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 
 ### Diseño de UI (2026-12-01)
 - Referencia: `imagenes/original-*.webp`. Menú lateral izquierdo con logo (`berocam_logo.svg`), cabecera beige claro (`--surface: #f3f1ea`), botones primarios negros, bordes finos y radios de 8–12 px. Tokens CSS en `frontend/src/index.css`.
-- Todos los botones llevan icono (lucide). Las secciones van en el menú lateral; en la cabecera solo navegación de periodo, "Añadir imputación" y "Ver como…" (admin).
+- Todos los botones llevan icono (lucide). Las secciones van en el menú lateral; en la cabecera de cada página (`PageHeader`) solo navegación de periodo y acciones como "Añadir imputación".
+- "Ver como…" (impersonación) está en el pie del menú lateral, junto al usuario. Mientras se impersona se muestra un aviso amarillo fijo con "Volver a mi usuario" y desaparece el menú de administración.

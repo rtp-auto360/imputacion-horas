@@ -19,7 +19,7 @@ public sealed record GuardarDiasRequest(List<DiaRequest> Dias);
 public sealed record DiaDto(int Id, DateOnly Fecha, double Horas, double HorasImputadas, bool Rectificada);
 
 public sealed record ProyectoPeriodoDto(
-    int ProyectoId, string? Codigo, string Nombre, string Tipo, DateOnly? FechaDesde, DateOnly? FechaHasta,
+    int ProyectoId, string? Codigo, string Nombre, string? Cliente, string? Fase, string Tipo, DateOnly? FechaDesde, DateOnly? FechaHasta,
     double Horas, double HorasImputadas, List<DiaDto> Dias);
 
 public sealed record TotalDiaDto(DateOnly Fecha, double Horas);
@@ -203,7 +203,7 @@ public sealed class ImputacionesService(
             .Select(p =>
             {
                 var dias = porProyecto[p.Id].OrderBy(i => i.Fecha).Select(ToDia).ToList();
-                return new ProyectoPeriodoDto(p.Id, p.Codigo, p.Nombre, ProyectosService.Texto(p.Tipo), p.FechaDesde, p.FechaHasta,
+                return new ProyectoPeriodoDto(p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, ProyectosService.Texto(p.Tipo), p.FechaDesde, p.FechaHasta,
                     dias.Sum(d => d.Horas), dias.Sum(d => d.HorasImputadas), dias);
             })
             .OrderByDescending(f => f.Horas > 0)

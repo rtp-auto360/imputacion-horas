@@ -20,6 +20,8 @@ public sealed class HorasDbContext(DbContextOptions<HorasDbContext> options) : D
             e.Property(p => p.Codigo).HasMaxLength(ProyectoCodigo.MaxLength);
             e.HasIndex(p => p.Codigo).IsUnique().HasFilter("tipo = 'General'");
             e.Property(p => p.Nombre).HasMaxLength(200);
+            e.Property(p => p.Cliente).HasMaxLength(200);
+            e.Property(p => p.Fase).HasMaxLength(200);
             e.Property(p => p.Descripcion).HasMaxLength(2000);
             e.Property(p => p.Tipo).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(p => p.Tipo);

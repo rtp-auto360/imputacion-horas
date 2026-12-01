@@ -12,12 +12,12 @@ namespace HorasProyecto.Api.Imputaciones;
 
 public sealed record ImputacionAdminRow(
     int Id, DateOnly Fecha, string UsuarioEmail, string? UsuarioNombre, int ProyectoId, string? Codigo, string Proyecto,
-    string Tipo, double HorasImputadas, double HorasRectificadas, bool Rectificada, string? RectificadoPor, DateTime? RectificadoEn);
+    string? Cliente, string? Fase, string Tipo, double HorasImputadas, double HorasRectificadas, bool Rectificada, string? RectificadoPor, DateTime? RectificadoEn);
 
 public sealed record RectificarRequest(double Horas);
 
 public sealed record InformeRow(
-    int? ProyectoId, string? Codigo, string? Proyecto, string? Tipo, string? UsuarioEmail, string? UsuarioNombre,
+    int? ProyectoId, string? Codigo, string? Proyecto, string? Cliente, string? Fase, string? Tipo, string? UsuarioEmail, string? UsuarioNombre,
     int Dias, int? Proyectos, int? Usuarios, double HorasImputadas, double Horas);
 
 /// <summary>Imputaciones de todos los usuarios: consulta, rectificación e informes (solo admin).</summary>
@@ -32,6 +32,8 @@ public sealed class AdminImputacionesController(HorasDbContext db, CurrentUser u
         new("usuarioNombre", "Usuario", r => r.UsuarioNombre ?? r.UsuarioEmail),
         new("codigo", "Código", r => r.Codigo),
         new("proyecto", "Proyecto", r => r.Proyecto),
+        new("cliente", "Cliente", r => r.Cliente),
+        new("fase", "Fase", r => r.Fase),
         new("tipo", "Tipo", r => r.Tipo),
         new("horasImputadas", "Horas imputadas", r => r.HorasImputadas),
         new("horasRectificadas", "Horas rectificadas", r => r.HorasRectificadas),
@@ -47,7 +49,7 @@ public sealed class AdminImputacionesController(HorasDbContext db, CurrentUser u
     {
         var rows = await Filtrar(desde, hasta, usuario, proyectoId)
             .Select(i => new ImputacionAdminRow(i.Id, i.Fecha, i.UsuarioEmail, i.UsuarioNombre, i.ProyectoId, i.Proyecto.Codigo,
-                i.Proyecto.Nombre, i.Proyecto.Tipo == TipoProyecto.General ? ProyectosService.TextoGeneral : ProyectosService.TextoPersonal,
+                i.Proyecto.Nombre, i.Proyecto.Cliente, i.Proyecto.Fase, i.Proyecto.Tipo == TipoProyecto.General ? ProyectosService.TextoGeneral : ProyectosService.TextoPersonal,
                 i.HorasImputadas, i.HorasRectificadas, i.RectificadoEn != null, i.RectificadoPor, i.RectificadoEn))
             .ToListAsync(ct);
         return TableEngine.Respond(Request, rows, Columns, "Imputaciones");
@@ -98,22 +100,22 @@ public sealed class AdminImputacionesController(HorasDbContext db, CurrentUser u
         [FromQuery] string? usuario, [FromQuery] int? proyectoId, CancellationToken ct)
     {
         var datos = await Filtrar(desde, hasta, usuario, proyectoId)
-            .Select(i => new { i.ProyectoId, i.Proyecto.Codigo, i.Proyecto.Nombre, i.Proyecto.Tipo, i.UsuarioEmail, i.UsuarioNombre, i.HorasImputadas, i.HorasRectificadas })
+            .Select(i => new { i.ProyectoId, i.Proyecto.Codigo, i.Proyecto.Nombre, i.Proyecto.Cliente, i.Proyecto.Fase, i.Proyecto.Tipo, i.UsuarioEmail, i.UsuarioNombre, i.HorasImputadas, i.HorasRectificadas })
             .ToListAsync(ct);
 
         var modo = (agrupar ?? "detalle").ToLowerInvariant();
         List<InformeRow> rows = modo switch
         {
-            "proyecto" => datos.GroupBy(d => new { d.ProyectoId, d.Codigo, d.Nombre, d.Tipo })
-                .Select(g => new InformeRow(g.Key.ProyectoId, g.Key.Codigo, g.Key.Nombre, ProyectosService.Texto(g.Key.Tipo), null, null,
+            "proyecto" => datos.GroupBy(d => new { d.ProyectoId, d.Codigo, d.Nombre, d.Cliente, d.Fase, d.Tipo })
+                .Select(g => new InformeRow(g.Key.ProyectoId, g.Key.Codigo, g.Key.Nombre, g.Key.Cliente, g.Key.Fase, ProyectosService.Texto(g.Key.Tipo), null, null,
                     g.Count(), null, g.Select(x => x.UsuarioEmail).Distinct().Count(), g.Sum(x => x.HorasImputadas), g.Sum(x => x.HorasRectificadas)))
                 .ToList(),
             "usuario" => datos.GroupBy(d => d.UsuarioEmail)
-                .Select(g => new InformeRow(null, null, null, null, g.Key, g.First().UsuarioNombre,
+                .Select(g => new InformeRow(null, null, null, null, null, null, g.Key, g.First().UsuarioNombre,
                     g.Count(), g.Select(x => x.ProyectoId).Distinct().Count(), null, g.Sum(x => x.HorasImputadas), g.Sum(x => x.HorasRectificadas)))
                 .ToList(),
-            "detalle" => datos.GroupBy(d => new { d.ProyectoId, d.Codigo, d.Nombre, d.Tipo, d.UsuarioEmail })
-                .Select(g => new InformeRow(g.Key.ProyectoId, g.Key.Codigo, g.Key.Nombre, ProyectosService.Texto(g.Key.Tipo), g.Key.UsuarioEmail,
+            "detalle" => datos.GroupBy(d => new { d.ProyectoId, d.Codigo, d.Nombre, d.Cliente, d.Fase, d.Tipo, d.UsuarioEmail })
+                .Select(g => new InformeRow(g.Key.ProyectoId, g.Key.Codigo, g.Key.Nombre, g.Key.Cliente, g.Key.Fase, ProyectosService.Texto(g.Key.Tipo), g.Key.UsuarioEmail,
                     g.First().UsuarioNombre, g.Count(), null, null, g.Sum(x => x.HorasImputadas), g.Sum(x => x.HorasRectificadas)))
                 .ToList(),
             _ => throw ApiException.BadRequest("agrupar debe ser proyecto, usuario o detalle."),
@@ -121,9 +123,9 @@ public sealed class AdminImputacionesController(HorasDbContext db, CurrentUser u
 
         TableColumn<InformeRow>[] columns = modo switch
         {
-            "proyecto" => [Codigo, Proyecto, Tipo, new("usuarios", "Usuarios", r => r.Usuarios), Dias, Imputadas, Horas],
+            "proyecto" => [Codigo, Proyecto, Cliente, Fase, Tipo, new("usuarios", "Usuarios", r => r.Usuarios), Dias, Imputadas, Horas],
             "usuario" => [UsuarioCol, Email, new("proyectos", "Proyectos", r => r.Proyectos), Dias, Imputadas, Horas],
-            _ => [Codigo, Proyecto, Tipo, UsuarioCol, Email, Dias, Imputadas, Horas],
+            _ => [Codigo, Proyecto, Cliente, Fase, Tipo, UsuarioCol, Email, Dias, Imputadas, Horas],
         };
         var nombre = modo switch { "proyecto" => "Horas por proyecto", "usuario" => "Horas por persona", _ => "Horas proyecto-persona" };
         return TableEngine.Respond(Request, rows, columns, nombre);
@@ -131,6 +133,8 @@ public sealed class AdminImputacionesController(HorasDbContext db, CurrentUser u
 
     private static readonly TableColumn<InformeRow> Codigo = new("codigo", "Código", r => r.Codigo);
     private static readonly TableColumn<InformeRow> Proyecto = new("proyecto", "Proyecto", r => r.Proyecto);
+    private static readonly TableColumn<InformeRow> Cliente = new("cliente", "Cliente", r => r.Cliente);
+    private static readonly TableColumn<InformeRow> Fase = new("fase", "Fase", r => r.Fase);
     private static readonly TableColumn<InformeRow> Tipo = new("tipo", "Tipo", r => r.Tipo);
     private static readonly TableColumn<InformeRow> UsuarioCol = new("usuarioNombre", "Usuario", r => r.UsuarioNombre ?? r.UsuarioEmail);
     private static readonly TableColumn<InformeRow> Email = new("usuarioEmail", "Email", r => r.UsuarioEmail);

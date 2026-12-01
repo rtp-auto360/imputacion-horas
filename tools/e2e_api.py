@@ -59,8 +59,10 @@ s, r = call("POST", "/api/admin/proyectos/generales", ADMIN, {"codigo": "", "nom
 check("código obligatorio en general", s == 400, r)
 s, r = call("POST", "/api/admin/proyectos/generales", ADMIN, {"codigo": "abcdefghijk", "nombre": "X", "fechaDesde": "2026-01-01"})
 check("código > 10 rechazado", s == 400, r)
-s, r = call("POST", "/api/admin/proyectos/generales", ADMIN, {"codigo": "gen01", "nombre": "General Uno", "fechaDesde": iso(lun - dt.timedelta(days=30)), "fechaHasta": fin})
+s, r = call("POST", "/api/admin/proyectos/generales", ADMIN, {"codigo": "gen01", "nombre": "General Uno", "cliente": "Masorange", "fase": "OyM", "fechaDesde": iso(lun - dt.timedelta(days=30)), "fechaHasta": fin})
 check("crear general", s == 201, r); g1 = r["id"]
+s, r = call("GET", "/api/admin/proyectos/generales?f.cliente=masor", ADMIN)
+check("general con cliente y fase", s == 200 and r["filtered"] == 1 and r["items"][0]["fase"] == "OyM", r)
 s, r = call("POST", "/api/admin/proyectos/generales", ADMIN, {"codigo": "GEN01", "nombre": "Dup", "fechaDesde": "2026-01-01"})
 check("código general duplicado (mayúsc/minúsc)", s == 409, r)
 s, r = call("POST", "/api/admin/proyectos/generales", ADMIN, {"codigo": "GEN02", "nombre": "Desde el martes", "fechaDesde": iso(mar), "fechaHasta": fin})

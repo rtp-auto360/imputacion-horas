@@ -146,7 +146,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
     {
         var p = new Proyecto { Tipo = TipoProyecto.General, CreadoPor = user.RealEmail, CreadoEn = DateTime.UtcNow };
         Aplicar(p, r);
-        await ComprobarCodigoGeneralUnicoAsync(p.Codigo!, null, ct);
+        await ComprobarCodigoGeneralUnicoAsync(p.Codigo!, p.Fase, null, ct);
         db.Proyectos.Add(p);
         await GuardarConAuditoriaAsync(p, "crear", null, ct);
         return p;
@@ -199,7 +199,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         Aplicar(p, r);
         if (p.Tipo == TipoProyecto.General)
         {
-            await ComprobarCodigoGeneralUnicoAsync(p.Codigo!, p.Id, ct);
+            await ComprobarCodigoGeneralUnicoAsync(p.Codigo!, p.Fase, p.Id, ct);
             await ComprobarRangoAsync(p, ct);
         }
         p.ModificadoPor = user.RealEmail;
@@ -208,7 +208,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         return p;
     }
 
-    private static void Aplicar(Proyecto p, ProyectoRequest r)
+    internal static void Aplicar(Proyecto p, ProyectoRequest r)
     {
         var nombre = r.Nombre?.Trim();
         if (string.IsNullOrEmpty(nombre))
@@ -261,18 +261,21 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         return v;
     }
 
-    private async Task ComprobarCodigoGeneralUnicoAsync(string codigo, int? excluirId, CancellationToken ct)
+    /// <summary>En generales, código + fase es único (un mismo código puede tener varias fases).</summary>
+    internal async Task ComprobarCodigoGeneralUnicoAsync(string codigo, string? fase, int? excluirId, CancellationToken ct)
     {
         var existe = await db.Proyectos.AnyAsync(
-            x => x.Tipo == TipoProyecto.General && x.Codigo == codigo && x.Id != excluirId, ct);
+            x => x.Tipo == TipoProyecto.General && x.Codigo == codigo && (x.Fase ?? "") == (fase ?? "") && x.Id != excluirId, ct);
         if (existe)
         {
-            throw ApiException.Conflict($"Ya existe un proyecto general con el código {codigo}.");
+            throw ApiException.Conflict(fase is null
+                ? $"Ya existe un proyecto general con el código {codigo} sin fase."
+                : $"Ya existe un proyecto general con el código {codigo} y la fase «{fase}».");
         }
     }
 
     /// <summary>No se permite un rango de validez que deje fuera horas ya imputadas.</summary>
-    private async Task ComprobarRangoAsync(Proyecto p, CancellationToken ct)
+    internal async Task ComprobarRangoAsync(Proyecto p, CancellationToken ct)
     {
         var desde = p.FechaDesde;
         var hasta = p.FechaHasta;
@@ -306,7 +309,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         await tx.CommitAsync(ct);
     }
 
-    private static object Snapshot(Proyecto p) => new
+    internal static object Snapshot(Proyecto p) => new
     {
         p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta,
     };

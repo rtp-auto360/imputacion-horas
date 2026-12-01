@@ -173,6 +173,6 @@ Notas técnicas:
 - [x] 5.6 Configuración.
 
 ### Fase 6 — Calidad y entrega
-- [x] 6.1 Tests de backend (reglas de negocio, autorización, impersonación). `backend/HorasProyecto.Tests`, 69 pruebas.
+- [x] 6.1 Tests de backend (reglas de negocio, autorización, impersonación). `backend/HorasProyecto.Tests`, 80 pruebas.
 - [ ] 6.2 Pruebas E2E de los flujos principales. *(Cubierto por `tools/e2e_api.py` (API) y pruebas manuales en navegador; sin tests automáticos de UI.)*
 - [ ] 6.3 Alta de la app en la tabla `aplicaciones` de la Intranet (URL real) y despliegue. *(Preparado: `tools/publish.ps1` + [DEPLOY.md](DEPLOY.md). Pendiente ejecutar en la VM.)*

@@ -61,7 +61,9 @@ export default function ResumenAnualPage() {
               <tbody>
                 {data.filas.map((f) => (
                   <tr key={f.proyectoId}>
-                    <td className="matrix-name">{proyectoTitulo(f)}</td>
+                    <td className="matrix-name" title={f.fase ? `${proyectoTitulo(f)} · ${f.fase}` : proyectoTitulo(f)}>
+                      {proyectoTitulo(f)}{f.fase && <span className="muted"> · {f.fase}</span>}
+                    </td>
                     {f.valores.map((v, i) => <td key={i}>{cell(v)}</td>)}
                     <td className="matrix-total">{formatHours(f.total)}</td>
                   </tr>

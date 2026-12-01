@@ -390,3 +390,24 @@ textarea.input { resize: vertical; }
 .status-error > svg { color: var(--danger); }
 code { padding: 1px 5px; border-radius: 4px; background: var(--surface-2); font-size: 12px; }
 .data-table + .hint { margin-top: 6px; }
+
+/* ---------- Importación ---------- */
+.file-drop {
+  display: flex; align-items: center; gap: 10px; padding: 18px; margin-bottom: 16px; cursor: pointer;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-2);
+}
+.file-drop:hover { border-color: var(--primary); }
+.file-drop input { display: none; }
+.import-result { display: flex; flex-direction: column; gap: 12px; }
+.import-stats { display: flex; gap: 18px; flex-wrap: wrap; }
+.status ul { margin: 6px 0 0; padding-left: 18px; }
+.status-warning { background: var(--warning-soft); }
+.status-warning > svg { color: #b7791f; }
+.simple-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.simple-table th, .simple-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.simple-table thead th { font-weight: 500; color: var(--text-muted); }
+.simple-table tbody tr:last-child td { border-bottom: 0; }
+.nowrap { white-space: nowrap; }
+.badge-accion-crear { background: var(--success-soft); border-color: transparent; color: var(--success); }
+.badge-accion-actualizar { background: var(--warning-soft); border-color: transparent; color: #9a6a12; }
+.badge-accion-sincambios { color: var(--text-muted); }

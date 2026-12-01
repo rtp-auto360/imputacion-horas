@@ -225,9 +225,7 @@ namespace HorasProyecto.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Codigo")
-                        .IsUnique()
-                        .HasFilter("tipo = 'General'");
+                    b.HasIndex("Codigo");
 
                     b.HasIndex("PropietarioEmail");
 

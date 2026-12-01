@@ -40,6 +40,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Calendario>();
 builder.Services.AddScoped<ProyectosService>();
 builder.Services.AddScoped<ImputacionesService>();
+builder.Services.AddScoped<HorasProyecto.Api.Importacion.ImportacionService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

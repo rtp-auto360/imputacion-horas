@@ -88,7 +88,7 @@ export type ResumenAnual = {
   anio: number
   agrupacion: 'mes' | 'semana'
   periodos: { indice: number; etiqueta: string; desde: string; hasta: string }[]
-  filas: { proyectoId: number; codigo: string | null; nombre: string; tipo: TipoProyecto; valores: number[]; total: number }[]
+  filas: { proyectoId: number; codigo: string | null; nombre: string; fase: string | null; tipo: TipoProyecto; valores: number[]; total: number }[]
   totales: number[]
   total: number
 }
@@ -178,4 +178,32 @@ export type Configuracion = {
   maxHorasDia: number
   permitirFinDeSemana: boolean
   estadoIntranet: IntranetDbCheck
+}
+
+export type ProyectoImportado = {
+  codigo: string
+  nombre: string
+  fase: string | null
+  cliente: string | null
+  fechaDesde: string
+  fechaHasta: string | null
+  accion: 'Crear' | 'Actualizar' | 'SinCambios'
+  cambios: string[]
+  usuariosNuevos: string[]
+  usuariosYaAsignados: string[]
+  proyectoId: number | null
+}
+
+export type ResultadoImportacion = {
+  aplicado: boolean
+  filas: number
+  filasVacias: number
+  filasRepetidas: number
+  crear: number
+  actualizar: number
+  sinCambios: number
+  asignacionesNuevas: number
+  proyectos: ProyectoImportado[]
+  avisos: string[]
+  errores: string[]
 }

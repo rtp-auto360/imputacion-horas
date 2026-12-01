@@ -62,11 +62,12 @@ function headers(json: boolean): Headers {
 
 async function raw(method: string, path: string, query?: Query, body?: unknown): Promise<Response> {
   let response: Response
+  const isForm = body instanceof FormData
   try {
     response = await fetch(buildUrl(path, query), {
       method,
-      headers: headers(body !== undefined),
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: headers(body !== undefined && !isForm),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'No se puede conectar con el servidor.')
@@ -97,6 +98,13 @@ export const api = {
   post: <T>(path: string, body?: unknown, query?: Query) => json<T>('POST', path, query, body ?? {}),
   put: <T>(path: string, body?: unknown, query?: Query) => json<T>('PUT', path, query, body ?? {}),
   del: <T>(path: string, query?: Query) => json<T>('DELETE', path, query),
+
+  /** Sube un archivo como multipart/form-data (campo `field`). */
+  upload: <T>(path: string, file: File, field: string, query?: Query) => {
+    const form = new FormData()
+    form.append(field, file)
+    return json<T>('POST', path, query, form)
+  },
 
   /** Descarga un archivo (p.ej. export .xlsx) respetando el nombre que propone el servidor. */
   async download(path: string, query: Query, fallbackName: string) {

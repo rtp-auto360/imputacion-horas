@@ -10,7 +10,7 @@ public sealed class Proyecto
 {
     public int Id { get; set; }
     /// <summary>
-    /// Obligatorio en generales (único entre generales); opcional en personales.
+    /// Obligatorio en generales (código + fase únicos entre generales); opcional en personales.
     /// Alfanumérico, máx. 10, guardado en mayúsculas. Ver ProyectoCodigo.
     /// </summary>
     public string? Codigo { get; set; }

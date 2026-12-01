@@ -18,7 +18,9 @@ public sealed class HorasDbContext(DbContextOptions<HorasDbContext> options) : D
         {
             e.ToTable("proyectos");
             e.Property(p => p.Codigo).HasMaxLength(ProyectoCodigo.MaxLength);
-            e.HasIndex(p => p.Codigo).IsUnique().HasFilter("tipo = 'General'");
+            // Unicidad de generales por código + fase: índice de expresión creado en la migración CodigoFaseUnicos
+            // (EF no modela expresiones). Aquí solo un índice normal para búsquedas por código.
+            e.HasIndex(p => p.Codigo);
             e.Property(p => p.Nombre).HasMaxLength(200);
             e.Property(p => p.Cliente).HasMaxLength(200);
             e.Property(p => p.Fase).HasMaxLength(200);

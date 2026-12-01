@@ -1,4 +1,4 @@
-import { FolderKanban, Lock, Pencil, Plus, Trash2, User, Users } from 'lucide-react'
+import { FileUp, FolderKanban, Lock, Pencil, Plus, Trash2, User, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
@@ -6,6 +6,7 @@ import type { ImpactoBorrado, ProyectoAdminRow, ProyectoForm } from '../../api/t
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { DataTable, type Column } from '../../components/DataTable'
 import { PageBody, PageHeader } from '../../components/Layout'
+import { ImportarProyectosModal } from '../../components/ImportarProyectosModal'
 import { ProyectoFormModal } from '../../components/ProyectoFormModal'
 import { SearchSelect } from '../../components/SearchSelect'
 import { Tabs } from '../../components/Tabs'
@@ -55,6 +56,7 @@ export default function GestionProyectosPage() {
   const [refresh, setRefresh] = useState(0)
   const [form, setForm] = useState<{ row?: ProyectoAdminRow; general: boolean } | null>(null)
   const [borrar, setBorrar] = useState<{ row: ProyectoAdminRow; impacto: ImpactoBorrado } | null>(null)
+  const [importando, setImportando] = useState(false)
   const reload = () => setRefresh((n) => n + 1)
   const general = tab === 'generales'
 
@@ -98,7 +100,12 @@ export default function GestionProyectosPage() {
   return (
     <>
       <PageHeader title="Gestión de proyectos" subtitle="Proyectos generales (los gestiona un administrador) y personales de todos los usuarios.">
-        {general && <button className="btn btn-primary" onClick={() => setForm({ general: true })}><Plus size={18} /> Nuevo proyecto general</button>}
+        {general && (
+          <>
+            <button className="btn btn-secondary" onClick={() => setImportando(true)}><FileUp size={18} /> Importar Excel</button>
+            <button className="btn btn-primary" onClick={() => setForm({ general: true })}><Plus size={18} /> Nuevo proyecto general</button>
+          </>
+        )}
       </PageHeader>
       <PageBody>
         <Tabs<Pestana>
@@ -154,6 +161,7 @@ export default function GestionProyectosPage() {
           onClose={() => setForm(null)}
         />
       )}
+      {importando && <ImportarProyectosModal onClose={() => setImportando(false)} onImported={reload} />}
       {borrar && (
         <ConfirmDialog
           danger

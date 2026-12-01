@@ -34,7 +34,7 @@ public sealed record ContextoDto(
 
 public sealed record PeriodoAnual(int Indice, string Etiqueta, DateOnly Desde, DateOnly Hasta);
 
-public sealed record FilaAnual(int ProyectoId, string? Codigo, string Nombre, string Tipo, double[] Valores, double Total);
+public sealed record FilaAnual(int ProyectoId, string? Codigo, string Nombre, string? Fase, string Tipo, double[] Valores, double Total);
 
 public sealed record ResumenAnualDto(int Anio, string Agrupacion, List<PeriodoAnual> Periodos, List<FilaAnual> Filas, double[] Totales, double Total);
 
@@ -273,13 +273,13 @@ public sealed class ImputacionesService(
         var hasta = periodos[^1].Hasta;
         var imps = await db.Imputaciones.AsNoTracking()
             .Where(i => i.UsuarioEmail == user.Email && i.Fecha >= desde && i.Fecha <= hasta)
-            .Select(i => new { i.ProyectoId, i.Fecha, i.HorasRectificadas, i.Proyecto.Codigo, i.Proyecto.Nombre, i.Proyecto.Tipo })
+            .Select(i => new { i.ProyectoId, i.Fecha, i.HorasRectificadas, i.Proyecto.Codigo, i.Proyecto.Nombre, i.Proyecto.Fase, i.Proyecto.Tipo })
             .ToListAsync(ct);
 
         int Indice(DateOnly f) => porSemana ? (f.DayNumber - desde.DayNumber) / 7 : f.Month - 1;
 
         var filas = imps
-            .GroupBy(i => new { i.ProyectoId, i.Codigo, i.Nombre, i.Tipo })
+            .GroupBy(i => new { i.ProyectoId, i.Codigo, i.Nombre, i.Fase, i.Tipo })
             .Select(g =>
             {
                 var valores = new double[periodos.Count];
@@ -287,7 +287,7 @@ public sealed class ImputacionesService(
                 {
                     valores[Indice(i.Fecha)] += i.HorasRectificadas;
                 }
-                return new FilaAnual(g.Key.ProyectoId, g.Key.Codigo, g.Key.Nombre, ProyectosService.Texto(g.Key.Tipo), valores, valores.Sum());
+                return new FilaAnual(g.Key.ProyectoId, g.Key.Codigo, g.Key.Nombre, g.Key.Fase, ProyectosService.Texto(g.Key.Tipo), valores, valores.Sum());
             })
             .OrderBy(f => f.Nombre, StringComparer.Create(Calendario.Es, true))
             .ToList();

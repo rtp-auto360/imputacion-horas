@@ -227,6 +227,11 @@ namespace HorasProyecto.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("tipo");
 
+                    b.Property<string>("TipoPresupuesto")
+                        .HasMaxLength(1)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("tipo_presupuesto");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Codigo");

@@ -5,6 +5,7 @@ import type { Contexto } from '../../api/types'
 import { today } from '../../lib/dates'
 import { formatHours } from '../../lib/format'
 import { rangoTexto } from '../../lib/reglas'
+import { Saldo } from '../Saldo'
 
 /**
  * Información del proyecto para los modales de añadir y modificar: horas de la semana en curso,
@@ -35,6 +36,15 @@ export function ContextPanel({ proyectoId, refreshKey }: { proyectoId: number; r
         <Stat label="Mes actual" value={ctx.horasMes} />
         <Stat label="Total del proyecto" value={ctx.horasTotal} />
       </div>
+      {ctx.presupuesto > 0 && (
+        <div className="context-stats context-budget">
+          <Stat label="Presupuesto del proyecto" value={ctx.presupuesto} />
+          <div className="stat">
+            <span className="stat-value"><Saldo value={ctx.saldo} sufijo=" h" /></span>
+            <span className="stat-label">Saldo (presupuesto − horas de todos)</span>
+          </div>
+        </div>
+      )}
       {rango && (
         <div className="context-range">
           {ctx.tipo === 'General' ? <Lock size={14} /> : <CalendarClock size={14} />}

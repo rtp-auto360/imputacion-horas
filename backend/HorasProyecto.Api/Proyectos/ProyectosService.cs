@@ -7,14 +7,27 @@ using Microsoft.EntityFrameworkCore;
 namespace HorasProyecto.Api.Proyectos;
 
 /// <param name="Presupuesto">Solo generales. null = conservar el actual (0 si es nuevo); así la importación desde Excel no lo pisa.</param>
+/// <param name="TipoPresupuesto">Solo generales: C, A, S o M. null = conservar el actual (C si es nuevo).</param>
 public sealed record ProyectoRequest(
     string? Codigo, string? Nombre, string? Cliente, string? Fase, string? Descripcion, DateOnly? FechaDesde, DateOnly? FechaHasta,
-    double? Presupuesto = null);
+    double? Presupuesto = null,
+    string? TipoPresupuesto = null);
 
 /// <summary>Fila de "Mis proyectos": personales propios y generales asignados. Horas = las del usuario.</summary>
+/// <summary>Horas = las del usuario; Presupuesto y Saldo son del proyecto (todos los usuarios).</summary>
 public sealed record MiProyectoRow(
     int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
-    DateOnly? FechaDesde, DateOnly? FechaHasta, double Horas, bool Editable, bool Eliminable);
+    DateOnly? FechaDesde, DateOnly? FechaHasta, double Horas, double Presupuesto, double Saldo, bool Editable, bool Eliminable);
+
+/// <summary>
+/// "Contabilidad" de horas: Saldo = Presupuesto − horas vigentes (rectificadas) imputadas por todos los usuarios,
+/// desde siempre. Sin presupuesto (0) el saldo es 0. Se calcula siempre al vuelo: nunca se guarda ni se edita.
+/// </summary>
+public static class Contabilidad
+{
+    public static double Saldo(double presupuesto, double horasImputadas) =>
+        presupuesto > 0 ? Math.Round(presupuesto - horasImputadas, 2) : 0;
+}
 
 public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string Tipo, DateOnly? FechaDesde, DateOnly? FechaHasta);
 
@@ -22,7 +35,7 @@ public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, st
 public sealed record ProyectoAdminRow(
     int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
     string? PropietarioEmail, string? PropietarioNombre, DateOnly? FechaDesde, DateOnly? FechaHasta, double Presupuesto,
-    int Usuarios, double Horas, DateTime CreadoEn);
+    string? TipoPresupuesto, int Usuarios, double Horas, double Saldo, DateTime CreadoEn);
 
 public sealed record ImpactoBorrado(int ProyectoId, string Nombre, int Imputaciones, double Horas, int Usuarios);
 
@@ -52,14 +65,28 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             .GroupBy(i => i.ProyectoId)
             .Select(g => new { g.Key, Horas = g.Sum(i => i.HorasRectificadas), Count = g.Count() })
             .ToDictionaryAsync(x => x.Key, ct);
+        var totales = await HorasTotalesAsync(proyectos.Select(p => p.Id), ct);
 
         return proyectos.Select(p =>
         {
             horas.TryGetValue(p.Id, out var h);
             var personal = p.Tipo == TipoProyecto.Personal;
             return new MiProyectoRow(p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Texto(p.Tipo),
-                p.FechaDesde, p.FechaHasta, h?.Horas ?? 0, personal, personal && (h?.Count ?? 0) == 0);
+                p.FechaDesde, p.FechaHasta, h?.Horas ?? 0,
+                p.Presupuesto, Contabilidad.Saldo(p.Presupuesto, totales.GetValueOrDefault(p.Id)),
+                personal, personal && (h?.Count ?? 0) == 0);
         }).ToList();
+    }
+
+    /// <summary>Horas vigentes imputadas por todos los usuarios a cada proyecto (base del saldo).</summary>
+    public async Task<Dictionary<int, double>> HorasTotalesAsync(IEnumerable<int> proyectoIds, CancellationToken ct)
+    {
+        var ids = proyectoIds.Distinct().ToList();
+        return await db.Imputaciones.AsNoTracking()
+            .Where(i => ids.Contains(i.ProyectoId))
+            .GroupBy(i => i.ProyectoId)
+            .Select(g => new { g.Key, Horas = g.Sum(i => i.HorasRectificadas) })
+            .ToDictionaryAsync(x => x.Key, x => x.Horas, ct);
     }
 
     /// <summary>Proyectos para el selector de "Añadir imputación". Con fecha, solo los válidos ese día.</summary>
@@ -135,14 +162,23 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             query = query.Where(p => p.PropietarioEmail == email);
         }
 
-        return await query
-            .Select(p => new ProyectoAdminRow(
-                p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, p.Tipo == TipoProyecto.General ? TextoGeneral : TextoPersonal,
-                p.PropietarioEmail, p.PropietarioNombre, p.FechaDesde, p.FechaHasta, p.Presupuesto,
-                p.Asignaciones.Count(),
-                p.Imputaciones.Sum(i => (double?)i.HorasRectificadas) ?? 0,
-                p.CreadoEn))
+        var filas = await query
+            .Select(p => new
+            {
+                Proyecto = p,
+                Usuarios = p.Asignaciones.Count(),
+                Horas = p.Imputaciones.Sum(i => (double?)i.HorasRectificadas) ?? 0,
+            })
             .ToListAsync(ct);
+
+        return filas.Select(f =>
+        {
+            var p = f.Proyecto;
+            return new ProyectoAdminRow(
+                p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Texto(p.Tipo),
+                p.PropietarioEmail, p.PropietarioNombre, p.FechaDesde, p.FechaHasta, p.Presupuesto,
+                p.TipoPresupuesto, f.Usuarios, f.Horas, Contabilidad.Saldo(p.Presupuesto, f.Horas), p.CreadoEn);
+        }).ToList();
     }
 
     public async Task<Proyecto> CrearGeneralAsync(ProyectoRequest r, CancellationToken ct)
@@ -257,12 +293,24 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
                 }
                 p.Presupuesto = Math.Round(presupuesto, 2);
             }
+
+            if (r.TipoPresupuesto is { } tipo)
+            {
+                tipo = tipo.Trim().ToUpperInvariant();
+                if (!TiposPresupuesto.EsValido(tipo))
+                {
+                    throw ApiException.BadRequest("El tipo de presupuesto debe ser C (cerrado), A (anual), S (semanal) o M (mensual).");
+                }
+                p.TipoPresupuesto = tipo;
+            }
+            p.TipoPresupuesto ??= TiposPresupuesto.PorDefecto;
         }
         else
         {
             p.FechaDesde = null;
             p.FechaHasta = null;
             p.Presupuesto = 0;
+            p.TipoPresupuesto = null;
         }
     }
 
@@ -326,6 +374,6 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
 
     internal static object Snapshot(Proyecto p) => new
     {
-        p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta, p.Presupuesto,
+        p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta, p.Presupuesto, p.TipoPresupuesto,
     };
 }

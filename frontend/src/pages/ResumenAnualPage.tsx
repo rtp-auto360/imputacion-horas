@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import type { ResumenAnual } from '../api/types'
 import { proyectoTitulo } from '../components/imputaciones/proyectoLabel'
 import { PageBody, PageHeader } from '../components/Layout'
+import { Saldo } from '../components/Saldo'
 import { useToast } from '../components/Toast'
 import { formatDate } from '../lib/dates'
 import { formatHours } from '../lib/format'
@@ -56,6 +57,8 @@ export default function ResumenAnualPage() {
                     <th key={p.indice} title={`${formatDate(p.desde)} – ${formatDate(p.hasta)}`}>{p.etiqueta}</th>
                   ))}
                   <th className="matrix-total">Total</th>
+                  <th className="matrix-budget" title="Horas presupuestadas del proyecto">Presupuesto</th>
+                  <th className="matrix-budget" title="Presupuesto − horas imputadas por todos los usuarios (global, no solo este año)">Saldo</th>
                 </tr>
               </thead>
               <tbody>
@@ -66,6 +69,8 @@ export default function ResumenAnualPage() {
                     </td>
                     {f.valores.map((v, i) => <td key={i}>{cell(v)}</td>)}
                     <td className="matrix-total">{formatHours(f.total)}</td>
+                    <td className="matrix-budget">{formatHours(f.presupuesto)}</td>
+                    <td className="matrix-budget"><Saldo value={f.saldo} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -74,6 +79,8 @@ export default function ResumenAnualPage() {
                   <td className="matrix-name">Total</td>
                   {data.totales.map((v, i) => <td key={i}>{cell(v)}</td>)}
                   <td className="matrix-total">{formatHours(data.total)}</td>
+                  <td className="matrix-budget" />
+                  <td className="matrix-budget" />
                 </tr>
               </tfoot>
             </table>

@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import type { ProyectoForm } from '../api/types'
 import { hoursInputText, parseHours } from '../lib/format'
+import { TIPO_PRESUPUESTO_DEFECTO, TIPOS_PRESUPUESTO } from '../lib/tiposPresupuesto'
 import { Modal } from './Modal'
 import { useToast } from './Toast'
 
@@ -29,6 +30,7 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
     fechaDesde: initial?.fechaDesde ?? '',
     fechaHasta: initial?.fechaHasta ?? '',
     presupuesto: initial?.presupuesto ?? '0',
+    tipoPresupuesto: initial?.tipoPresupuesto ?? TIPO_PRESUPUESTO_DEFECTO,
   })
   const [saving, setSaving] = useState(false)
   const set = (k: keyof ProyectoForm) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -49,6 +51,7 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
         fechaDesde: general ? form.fechaDesde : undefined,
         fechaHasta: general ? form.fechaHasta || undefined : undefined,
         presupuesto: general ? String(presupuesto ?? 0) : undefined,
+        tipoPresupuesto: general ? form.tipoPresupuesto : undefined,
       })
       onClose()
     } catch (e) {
@@ -97,6 +100,12 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
             <label className="field">
               <span>Válido hasta (opcional)</span>
               <input className="input" type="date" value={form.fechaHasta} min={form.fechaDesde} onChange={set('fechaHasta')} />
+            </label>
+            <label className="field">
+              <span>Tipo de presupuesto</span>
+              <select className="input" value={form.tipoPresupuesto} onChange={set('tipoPresupuesto')}>
+                {TIPOS_PRESUPUESTO.map((t) => <option key={t.codigo} value={t.codigo}>{t.codigo} · {t.descripcion}</option>)}
+              </select>
             </label>
             <label className="field">
               <span>Presupuesto (horas)</span>

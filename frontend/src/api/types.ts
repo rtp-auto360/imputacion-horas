@@ -25,6 +25,9 @@ export type MiProyectoRow = {
   fechaDesde: string | null
   fechaHasta: string | null
   horas: number
+  /** Del proyecto: presupuesto y saldo (presupuesto − horas de todos los usuarios; 0 sin presupuesto). */
+  presupuesto: number
+  saldo: number
   editable: boolean
   eliminable: boolean
 }
@@ -82,13 +85,15 @@ export type Contexto = {
   diaRectificado: boolean
   maxHorasDia: number
   permitirFinDeSemana: boolean
+  presupuesto: number
+  saldo: number
 }
 
 export type ResumenAnual = {
   anio: number
   agrupacion: 'mes' | 'semana'
   periodos: { indice: number; etiqueta: string; desde: string; hasta: string }[]
-  filas: { proyectoId: number; codigo: string | null; nombre: string; fase: string | null; tipo: TipoProyecto; valores: number[]; total: number }[]
+  filas: { proyectoId: number; codigo: string | null; nombre: string; fase: string | null; tipo: TipoProyecto; valores: number[]; total: number; presupuesto: number; saldo: number }[]
   totales: number[]
   total: number
 }
@@ -103,6 +108,8 @@ export type ProyectoForm = {
   fechaHasta?: string
   /** Solo generales: horas presupuestadas como texto del formulario ("120,5"). */
   presupuesto?: string
+  /** Solo generales: C, A, S o M. */
+  tipoPresupuesto?: string
 }
 
 // ---------- Administración ----------
@@ -120,8 +127,11 @@ export type ProyectoAdminRow = {
   fechaDesde: string | null
   fechaHasta: string | null
   presupuesto: number
+  /** Solo generales: C, A, S o M. */
+  tipoPresupuesto: string | null
   usuarios: number
   horas: number
+  saldo: number
   creadoEn: string
 }
 

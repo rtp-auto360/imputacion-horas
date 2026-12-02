@@ -31,6 +31,9 @@ public sealed class Proyecto
     /// <summary>Solo proyectos generales: horas presupuestadas (≥ 0, por defecto 0). En personales siempre 0.</summary>
     public double Presupuesto { get; set; }
 
+    /// <summary>Solo generales: tipo de presupuesto C/A/S/M (ver TiposPresupuesto). Por defecto C. En personales, null.</summary>
+    public string? TipoPresupuesto { get; set; }
+
     public string CreadoPor { get; set; } = "";
     public DateTime CreadoEn { get; set; }
     public string? ModificadoPor { get; set; }

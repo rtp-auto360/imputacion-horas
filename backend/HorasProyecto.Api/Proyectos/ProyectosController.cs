@@ -23,6 +23,8 @@ public sealed class ProyectosController(ProyectosService service) : ControllerBa
         new("fechaDesde", "Válido desde", p => p.FechaDesde),
         new("fechaHasta", "Válido hasta", p => p.FechaHasta),
         new("horas", "Horas", p => p.Horas),
+        new("presupuesto", "Presupuesto (h)", p => p.Presupuesto),
+        new("saldo", "Saldo (h)", p => p.Saldo),
     ];
 
     /// <summary>Tabla "Mis proyectos".</summary>
@@ -72,9 +74,11 @@ public sealed class AdminProyectosController(ProyectosService service) : Control
         new("descripcion", "Descripción", p => p.Descripcion),
         new("fechaDesde", "Válido desde", p => p.FechaDesde),
         new("fechaHasta", "Válido hasta", p => p.FechaHasta),
+        new("tipoPresupuesto", "Tipo", p => p.TipoPresupuesto),
         new("presupuesto", "Presupuesto (h)", p => p.Presupuesto),
         new("usuarios", "Usuarios asignados", p => p.Usuarios),
         new("horas", "Horas", p => p.Horas),
+        new("saldo", "Saldo (h)", p => p.Saldo),
     ];
 
     private static readonly TableColumn<ProyectoAdminRow>[] PersonalesColumns =

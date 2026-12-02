@@ -8,10 +8,12 @@ import { DataTable, type Column } from '../../components/DataTable'
 import { PageBody, PageHeader } from '../../components/Layout'
 import { ImportarProyectosModal } from '../../components/ImportarProyectosModal'
 import { ProyectoFormModal } from '../../components/ProyectoFormModal'
+import { Saldo } from '../../components/Saldo'
 import { SearchSelect } from '../../components/SearchSelect'
 import { Tabs } from '../../components/Tabs'
 import { useToast } from '../../components/Toast'
 import { formatHours, hoursInputText } from '../../lib/format'
+import { descripcionTipoPresupuesto, TIPOS_PRESUPUESTO } from '../../lib/tiposPresupuesto'
 import { nombreUsuario, useUsuarios } from '../../lib/useUsuarios'
 
 type Pestana = 'generales' | 'personales'
@@ -23,9 +25,14 @@ const generalesColumns: Column<ProyectoAdminRow>[] = [
   { key: 'fase', header: 'Fase' },
   { key: 'fechaDesde', header: 'Válido desde', kind: 'date', width: '125px' },
   { key: 'fechaHasta', header: 'Válido hasta', kind: 'date', width: '125px' },
+  {
+    key: 'tipoPresupuesto', header: 'Tipo', width: '80px', align: 'center',
+    render: (p) => p.tipoPresupuesto && <span className="badge" title={descripcionTipoPresupuesto(p.tipoPresupuesto)}>{p.tipoPresupuesto}</span>,
+  },
   { key: 'presupuesto', header: 'Presupuesto (h)', kind: 'hours', width: '130px' },
   { key: 'usuarios', header: 'Usuarios', kind: 'number', width: '100px' },
   { key: 'horas', header: 'Horas', kind: 'hours', width: '90px' },
+  { key: 'saldo', header: 'Saldo (h)', kind: 'hours', width: '100px', render: (p) => <Saldo value={p.saldo} /> },
 ]
 
 const personalesColumns: Column<ProyectoAdminRow>[] = [
@@ -42,11 +49,12 @@ const toBody = (f: ProyectoForm, general: boolean) => ({
   codigo: f.codigo, nombre: f.nombre, cliente: f.cliente, fase: f.fase, descripcion: f.descripcion,
   fechaDesde: general ? f.fechaDesde : null, fechaHasta: general ? f.fechaHasta || null : null,
   presupuesto: general ? Number(f.presupuesto ?? 0) : null,
+  tipoPresupuesto: general ? f.tipoPresupuesto : null,
 })
 
 const toForm = (p: ProyectoAdminRow): ProyectoForm => ({
   codigo: p.codigo ?? '', nombre: p.nombre, cliente: p.cliente ?? '', fase: p.fase ?? '', descripcion: p.descripcion ?? '',
-  fechaDesde: p.fechaDesde ?? '', fechaHasta: p.fechaHasta ?? '', presupuesto: hoursInputText(p.presupuesto),
+  fechaDesde: p.fechaDesde ?? '', fechaHasta: p.fechaHasta ?? '', presupuesto: hoursInputText(p.presupuesto), tipoPresupuesto: p.tipoPresupuesto ?? undefined,
 })
 
 export default function GestionProyectosPage() {
@@ -120,6 +128,13 @@ export default function GestionProyectosPage() {
         />
 
         {general ? (
+          <>
+          <p className="legend" aria-label="Leyenda de tipos de presupuesto">
+            <strong>Tipo:</strong>
+            {TIPOS_PRESUPUESTO.map((t) => (
+              <span key={t.codigo}><span className="badge">{t.codigo}</span> {t.descripcion}</span>
+            ))}
+          </p>
           <DataTable<ProyectoAdminRow>
             key="generales"
             endpoint="/api/admin/proyectos/generales"
@@ -131,6 +146,7 @@ export default function GestionProyectosPage() {
             refreshKey={refresh}
             actions={actions}
           />
+          </>
         ) : (
           <>
             <div className="filters">

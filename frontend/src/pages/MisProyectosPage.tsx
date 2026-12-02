@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { DataTable, type Column } from '../components/DataTable'
 import { PageBody, PageHeader } from '../components/Layout'
 import { ProyectoFormModal } from '../components/ProyectoFormModal'
+import { Saldo } from '../components/Saldo'
 import { useToast } from '../components/Toast'
 import { formatHours } from '../lib/format'
 
@@ -20,7 +21,9 @@ const columns: Column<MiProyectoRow>[] = [
   },
   { key: 'fechaDesde', header: 'Válido desde', kind: 'date', width: '130px' },
   { key: 'fechaHasta', header: 'Válido hasta', kind: 'date', width: '130px' },
-  { key: 'horas', header: 'Horas', kind: 'hours', width: '100px' },
+  { key: 'horas', header: 'Mis horas', kind: 'hours', width: '100px' },
+  { key: 'presupuesto', header: 'Presupuesto (h)', kind: 'hours', width: '130px' },
+  { key: 'saldo', header: 'Saldo (h)', kind: 'hours', width: '100px', render: (p) => <Saldo value={p.saldo} /> },
 ]
 
 const toBody = (f: ProyectoForm) => ({ codigo: f.codigo, nombre: f.nombre, cliente: f.cliente, fase: f.fase, descripcion: f.descripcion })

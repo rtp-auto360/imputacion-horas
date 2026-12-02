@@ -90,6 +90,7 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - **Toda tabla de la app usa `components/DataTable`** contra un endpoint del `TableEngine`; no crear tablas a mano. Columnas con `kind` (`date`, `datetime`, `hours`, `number`) para el formato y la alineación.
 - Errores al usuario con `useToast().error(e)`; el mensaje viene del `detail` de la API.
 - **Login de desarrollo**: `POST /api/auth/dev-login {email}` solo existe con entorno Development **y** `Auth:DevLogin = true` (en `appsettings.Development.json`); si no, devuelve 404. La pantalla de login muestra "Entrar como" solo si `GET /api/auth/dev-login` responde 200. Nunca activarlo en producción.
+- **MSAL 5 y la ventana emergente de login** (2026-12-02): la redirectUri es el origen de la app, así que la página de retorno se carga dentro de la ventana emergente y de los iframes silenciosos. `main.tsx` detecta una respuesta de Microsoft en la URL (`state` + `code`/`error`) y en ese caso **solo** llama a `broadcastResponseToMainFrame()` (`@azure/msal-browser/redirect-bridge`) sin montar React. Si se montara la app ahí, pediría tokens y MSAL lanzaría `block_nested_popups`. No hace falta una redirectUri aparte en Entra.
 - Si el navegador muestra "Invalid hook call" tras instalar dependencias con Vite arrancado, es una optimización de dependencias antigua: reiniciar el servidor de Vite.
 
 ### Pantallas de usuario, fase 4 (2026-12-01)

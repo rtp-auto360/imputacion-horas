@@ -28,6 +28,8 @@ export type MiProyectoRow = {
   /** Del proyecto: presupuesto y saldo (presupuesto − horas de todos los usuarios; 0 sin presupuesto). */
   presupuesto: number
   saldo: number
+  /** Periodo del saldo según el tipo de presupuesto ("total", "año 2026", "diciembre 2026", "semana del …"). */
+  saldoPeriodo: string | null
   editable: boolean
   eliminable: boolean
 }
@@ -87,13 +89,14 @@ export type Contexto = {
   permitirFinDeSemana: boolean
   presupuesto: number
   saldo: number
+  saldoPeriodo: string | null
 }
 
 export type ResumenAnual = {
   anio: number
   agrupacion: 'mes' | 'semana'
   periodos: { indice: number; etiqueta: string; desde: string; hasta: string }[]
-  filas: { proyectoId: number; codigo: string | null; nombre: string; fase: string | null; tipo: TipoProyecto; valores: number[]; total: number; presupuesto: number; saldo: number }[]
+  filas: { proyectoId: number; codigo: string | null; nombre: string; fase: string | null; tipo: TipoProyecto; valores: number[]; total: number; presupuesto: number; saldo: number; saldoPeriodo: string | null }[]
   totales: number[]
   total: number
 }
@@ -132,6 +135,7 @@ export type ProyectoAdminRow = {
   usuarios: number
   horas: number
   saldo: number
+  saldoPeriodo: string | null
   creadoEn: string
 }
 

@@ -17,17 +17,48 @@ public sealed record ProyectoRequest(
 /// <summary>Horas = las del usuario; Presupuesto y Saldo son del proyecto (todos los usuarios).</summary>
 public sealed record MiProyectoRow(
     int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
-    DateOnly? FechaDesde, DateOnly? FechaHasta, double Horas, double Presupuesto, double Saldo, bool Editable, bool Eliminable);
+    DateOnly? FechaDesde, DateOnly? FechaHasta, double Horas, double Presupuesto, double Saldo, string? SaldoPeriodo,
+    bool Editable, bool Eliminable);
 
 /// <summary>
-/// "Contabilidad" de horas: Saldo = Presupuesto − horas vigentes (rectificadas) imputadas por todos los usuarios,
-/// desde siempre. Sin presupuesto (0) el saldo es 0. Se calcula siempre al vuelo: nunca se guarda ni se edita.
+/// "Contabilidad" de horas: Saldo = Presupuesto − horas vigentes (rectificadas) imputadas por todos los usuarios
+/// en el periodo que marca el tipo de presupuesto (C: desde siempre; A: año; M: mes; S: semana lunes-domingo),
+/// tomando el periodo que contiene la fecha de referencia. Sin presupuesto (0) el saldo es 0.
+/// Se calcula siempre al vuelo: nunca se guarda ni se edita.
 /// </summary>
 public static class Contabilidad
 {
     public static double Saldo(double presupuesto, double horasImputadas) =>
         presupuesto > 0 ? Math.Round(presupuesto - horasImputadas, 2) : 0;
+
+    /// <summary>Rango de fechas cuyas horas cuentan para el saldo. (null, null) = desde siempre (tipo C o sin tipo).</summary>
+    public static (DateOnly? Desde, DateOnly? Hasta) Periodo(string? tipo, DateOnly referencia) => tipo switch
+    {
+        TiposPresupuesto.Anual => (new DateOnly(referencia.Year, 1, 1), new DateOnly(referencia.Year, 12, 31)),
+        TiposPresupuesto.Mensual => (Calendario.InicioMes(referencia), Calendario.FinMes(referencia)),
+        TiposPresupuesto.Semanal => (Calendario.InicioSemana(referencia), Calendario.FinSemana(referencia)),
+        _ => (null, null),
+    };
+
+    /// <summary>"total", "año 2026", "diciembre 2026", "semana del 30/11 al 06/12/2026".</summary>
+    public static string TextoPeriodo(string? tipo, DateOnly referencia)
+    {
+        var (desde, hasta) = Periodo(tipo, referencia);
+        return tipo switch
+        {
+            TiposPresupuesto.Anual => $"año {referencia.Year}",
+            TiposPresupuesto.Mensual => $"{Calendario.Es.DateTimeFormat.GetMonthName(referencia.Month)} {referencia.Year}",
+            TiposPresupuesto.Semanal => $"semana del {desde!.Value.ToString("dd/MM", Calendario.Es)} al {hasta!.Value.ToString("dd/MM/yyyy", Calendario.Es)}",
+            _ => "total",
+        };
+    }
+
+    /// <summary>Referencia del resumen anual: hoy si es el año en curso; si no, el último (año pasado) o el primer (año futuro) día del año.</summary>
+    public static DateOnly ReferenciaAnual(int anio, DateOnly hoy) =>
+        anio == hoy.Year ? hoy : anio < hoy.Year ? new DateOnly(anio, 12, 31) : new DateOnly(anio, 1, 1);
 }
+
+public sealed record SaldoProyecto(double Saldo, string? Periodo);
 
 public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string Tipo, DateOnly? FechaDesde, DateOnly? FechaHasta);
 
@@ -35,11 +66,11 @@ public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, st
 public sealed record ProyectoAdminRow(
     int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
     string? PropietarioEmail, string? PropietarioNombre, DateOnly? FechaDesde, DateOnly? FechaHasta, double Presupuesto,
-    string? TipoPresupuesto, int Usuarios, double Horas, double Saldo, DateTime CreadoEn);
+    string? TipoPresupuesto, int Usuarios, double Horas, double Saldo, string? SaldoPeriodo, DateTime CreadoEn);
 
 public sealed record ImpactoBorrado(int ProyectoId, string Nombre, int Imputaciones, double Horas, int Usuarios);
 
-public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditService audit)
+public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditService audit, Calendario calendario)
 {
     public const string TextoGeneral = "General";
     public const string TextoPersonal = "Personal";
@@ -65,7 +96,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             .GroupBy(i => i.ProyectoId)
             .Select(g => new { g.Key, Horas = g.Sum(i => i.HorasRectificadas), Count = g.Count() })
             .ToDictionaryAsync(x => x.Key, ct);
-        var totales = await HorasTotalesAsync(proyectos.Select(p => p.Id), ct);
+        var saldos = await SaldosAsync(proyectos.Select(p => (p.Id, p.Presupuesto, p.TipoPresupuesto)), calendario.Hoy, ct);
 
         return proyectos.Select(p =>
         {
@@ -73,20 +104,43 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             var personal = p.Tipo == TipoProyecto.Personal;
             return new MiProyectoRow(p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Texto(p.Tipo),
                 p.FechaDesde, p.FechaHasta, h?.Horas ?? 0,
-                p.Presupuesto, Contabilidad.Saldo(p.Presupuesto, totales.GetValueOrDefault(p.Id)),
+                p.Presupuesto, saldos[p.Id].Saldo, saldos[p.Id].Periodo,
                 personal, personal && (h?.Count ?? 0) == 0);
         }).ToList();
     }
 
-    /// <summary>Horas vigentes imputadas por todos los usuarios a cada proyecto (base del saldo).</summary>
-    public async Task<Dictionary<int, double>> HorasTotalesAsync(IEnumerable<int> proyectoIds, CancellationToken ct)
+    /// <summary>
+    /// Saldo de cada proyecto en el periodo (según su tipo de presupuesto) que contiene <paramref name="referencia"/>.
+    /// Una consulta por periodo distinto (como mucho 4: total, año, mes, semana).
+    /// </summary>
+    public async Task<Dictionary<int, SaldoProyecto>> SaldosAsync(
+        IEnumerable<(int Id, double Presupuesto, string? Tipo)> proyectos, DateOnly referencia, CancellationToken ct)
     {
-        var ids = proyectoIds.Distinct().ToList();
-        return await db.Imputaciones.AsNoTracking()
-            .Where(i => ids.Contains(i.ProyectoId))
-            .GroupBy(i => i.ProyectoId)
-            .Select(g => new { g.Key, Horas = g.Sum(i => i.HorasRectificadas) })
-            .ToDictionaryAsync(x => x.Key, x => x.Horas, ct);
+        var lista = proyectos.DistinctBy(p => p.Id).ToList();
+        var result = lista.Where(p => p.Presupuesto <= 0).ToDictionary(p => p.Id, _ => new SaldoProyecto(0, null));
+
+        foreach (var grupo in lista.Where(p => p.Presupuesto > 0).GroupBy(p => Contabilidad.Periodo(p.Tipo, referencia)))
+        {
+            var ids = grupo.Select(p => p.Id).ToList();
+            var (desde, hasta) = grupo.Key;
+            var query = db.Imputaciones.AsNoTracking().Where(i => ids.Contains(i.ProyectoId));
+            if (desde is { } d && hasta is { } h)
+            {
+                query = query.Where(i => i.Fecha >= d && i.Fecha <= h);
+            }
+            var horas = await query
+                .GroupBy(i => i.ProyectoId)
+                .Select(g => new { g.Key, Horas = g.Sum(i => i.HorasRectificadas) })
+                .ToDictionaryAsync(x => x.Key, x => x.Horas, ct);
+
+            foreach (var p in grupo)
+            {
+                result[p.Id] = new SaldoProyecto(
+                    Contabilidad.Saldo(p.Presupuesto, horas.GetValueOrDefault(p.Id)),
+                    Contabilidad.TextoPeriodo(p.Tipo, referencia));
+            }
+        }
+        return result;
     }
 
     /// <summary>Proyectos para el selector de "Añadir imputación". Con fecha, solo los válidos ese día.</summary>
@@ -171,13 +225,15 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             })
             .ToListAsync(ct);
 
+        var saldos = await SaldosAsync(
+            filas.Select(f => (f.Proyecto.Id, f.Proyecto.Presupuesto, f.Proyecto.TipoPresupuesto)), calendario.Hoy, ct);
         return filas.Select(f =>
         {
             var p = f.Proyecto;
             return new ProyectoAdminRow(
                 p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Texto(p.Tipo),
                 p.PropietarioEmail, p.PropietarioNombre, p.FechaDesde, p.FechaHasta, p.Presupuesto,
-                p.TipoPresupuesto, f.Usuarios, f.Horas, Contabilidad.Saldo(p.Presupuesto, f.Horas), p.CreadoEn);
+                p.TipoPresupuesto, f.Usuarios, f.Horas, saldos[p.Id].Saldo, saldos[p.Id].Periodo, p.CreadoEn);
         }).ToList();
     }
 

@@ -58,7 +58,7 @@ export default function ResumenAnualPage() {
                   ))}
                   <th className="matrix-total">Total</th>
                   <th className="matrix-budget" title="Horas presupuestadas del proyecto">Presupuesto</th>
-                  <th className="matrix-budget" title="Presupuesto − horas imputadas por todos los usuarios (global, no solo este año)">Saldo</th>
+                  <th className="matrix-budget" title="Presupuesto − horas de todos los usuarios en el periodo del tipo de presupuesto (C total, A año, M mes, S semana). Pasa el ratón por cada saldo para ver su periodo.">Saldo</th>
                 </tr>
               </thead>
               <tbody>
@@ -70,7 +70,7 @@ export default function ResumenAnualPage() {
                     {f.valores.map((v, i) => <td key={i}>{cell(v)}</td>)}
                     <td className="matrix-total">{formatHours(f.total)}</td>
                     <td className="matrix-budget">{formatHours(f.presupuesto)}</td>
-                    <td className="matrix-budget"><Saldo value={f.saldo} /></td>
+                    <td className="matrix-budget"><Saldo value={f.saldo} periodo={f.saldoPeriodo} /></td>
                   </tr>
                 ))}
               </tbody>

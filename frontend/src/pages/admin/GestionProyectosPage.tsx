@@ -32,7 +32,7 @@ const generalesColumns: Column<ProyectoAdminRow>[] = [
   { key: 'presupuesto', header: 'Presupuesto (h)', kind: 'hours', width: '130px' },
   { key: 'usuarios', header: 'Usuarios', kind: 'number', width: '100px' },
   { key: 'horas', header: 'Horas', kind: 'hours', width: '90px' },
-  { key: 'saldo', header: 'Saldo (h)', kind: 'hours', width: '100px', render: (p) => <Saldo value={p.saldo} /> },
+  { key: 'saldo', header: 'Saldo (h)', kind: 'hours', width: '100px', render: (p) => <Saldo value={p.saldo} periodo={p.saldoPeriodo} /> },
 ]
 
 const personalesColumns: Column<ProyectoAdminRow>[] = [

@@ -31,12 +31,12 @@ public sealed record ContextoDto(
     int ProyectoId, string? Codigo, string Nombre, string Tipo, DateOnly? FechaDesde, DateOnly? FechaHasta,
     DateOnly Fecha, double HorasSemana, double HorasMes, double HorasTotal,
     double HorasDiaProyecto, double HorasDiaTotal, bool DiaRectificado, double MaxHorasDia, bool PermitirFinDeSemana,
-    double Presupuesto, double Saldo);
+    double Presupuesto, double Saldo, string? SaldoPeriodo);
 
 public sealed record PeriodoAnual(int Indice, string Etiqueta, DateOnly Desde, DateOnly Hasta);
 
 /// <summary>Total = horas del usuario en el año; Presupuesto y Saldo son globales del proyecto (todos los usuarios, desde siempre).</summary>
-public sealed record FilaAnual(int ProyectoId, string? Codigo, string Nombre, string? Fase, string Tipo, double[] Valores, double Total, double Presupuesto, double Saldo);
+public sealed record FilaAnual(int ProyectoId, string? Codigo, string Nombre, string? Fase, string Tipo, double[] Valores, double Total, double Presupuesto, double Saldo, string? SaldoPeriodo);
 
 public sealed record ResumenAnualDto(int Anio, string Agrupacion, List<PeriodoAnual> Periodos, List<FilaAnual> Filas, double[] Totales, double Total);
 
@@ -233,6 +233,7 @@ public sealed class ImputacionesService(
             .Where(i => i.UsuarioEmail == user.Email && i.Fecha == fecha)
             .SumAsync(i => i.HorasRectificadas, ct);
         var delDia = delProyecto.FirstOrDefault(i => i.Fecha == fecha);
+        var saldo = (await proyectos.SaldosAsync([(p.Id, p.Presupuesto, p.TipoPresupuesto)], calendario.Hoy, ct))[p.Id];
 
         return new ContextoDto(p.Id, p.Codigo, p.Nombre, ProyectosService.Texto(p.Tipo), p.FechaDesde, p.FechaHasta, fecha,
             delProyecto.Where(i => i.Fecha >= semIni && i.Fecha <= semFin).Sum(i => i.HorasRectificadas),
@@ -244,7 +245,8 @@ public sealed class ImputacionesService(
             reglas.MaxHorasDia,
             reglas.PermitirFinDeSemana,
             p.Presupuesto,
-            Contabilidad.Saldo(p.Presupuesto, (await proyectos.HorasTotalesAsync([p.Id], ct)).GetValueOrDefault(p.Id)));
+            saldo.Saldo,
+            saldo.Periodo);
     }
 
     /// <summary>Resumen anual por proyecto, por meses (12) o semanas ISO del año ISO.</summary>
@@ -277,9 +279,10 @@ public sealed class ImputacionesService(
         var hasta = periodos[^1].Hasta;
         var imps = await db.Imputaciones.AsNoTracking()
             .Where(i => i.UsuarioEmail == user.Email && i.Fecha >= desde && i.Fecha <= hasta)
-            .Select(i => new { i.ProyectoId, i.Fecha, i.HorasRectificadas, i.Proyecto.Codigo, i.Proyecto.Nombre, i.Proyecto.Fase, i.Proyecto.Tipo, i.Proyecto.Presupuesto })
+            .Select(i => new { i.ProyectoId, i.Fecha, i.HorasRectificadas, i.Proyecto.Codigo, i.Proyecto.Nombre, i.Proyecto.Fase, i.Proyecto.Tipo, i.Proyecto.Presupuesto, i.Proyecto.TipoPresupuesto })
             .ToListAsync(ct);
-        var horasTotales = await proyectos.HorasTotalesAsync(imps.Select(i => i.ProyectoId), ct);
+        var saldos = await proyectos.SaldosAsync(
+            imps.Select(i => (i.ProyectoId, i.Presupuesto, i.TipoPresupuesto)), Contabilidad.ReferenciaAnual(anio, calendario.Hoy), ct);
 
         int Indice(DateOnly f) => porSemana ? (f.DayNumber - desde.DayNumber) / 7 : f.Month - 1;
 
@@ -293,7 +296,7 @@ public sealed class ImputacionesService(
                     valores[Indice(i.Fecha)] += i.HorasRectificadas;
                 }
                 return new FilaAnual(g.Key.ProyectoId, g.Key.Codigo, g.Key.Nombre, g.Key.Fase, ProyectosService.Texto(g.Key.Tipo), valores, valores.Sum(),
-                    g.Key.Presupuesto, Contabilidad.Saldo(g.Key.Presupuesto, horasTotales.GetValueOrDefault(g.Key.ProyectoId)));
+                    g.Key.Presupuesto, saldos[g.Key.ProyectoId].Saldo, saldos[g.Key.ProyectoId].Periodo);
             })
             .OrderBy(f => f.Nombre, StringComparer.Create(Calendario.Es, true))
             .ToList();

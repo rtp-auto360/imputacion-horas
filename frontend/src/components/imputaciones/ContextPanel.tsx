@@ -40,8 +40,8 @@ export function ContextPanel({ proyectoId, refreshKey }: { proyectoId: number; r
         <div className="context-stats context-budget">
           <Stat label="Presupuesto del proyecto" value={ctx.presupuesto} />
           <div className="stat">
-            <span className="stat-value"><Saldo value={ctx.saldo} sufijo=" h" /></span>
-            <span className="stat-label">Saldo (presupuesto − horas de todos)</span>
+            <span className="stat-value"><Saldo value={ctx.saldo} sufijo=" h" periodo={ctx.saldoPeriodo} /></span>
+            <span className="stat-label">Saldo · {ctx.saldoPeriodo}</span>
           </div>
         </div>
       )}

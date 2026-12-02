@@ -23,7 +23,7 @@ const columns: Column<MiProyectoRow>[] = [
   { key: 'fechaHasta', header: 'Válido hasta', kind: 'date', width: '130px' },
   { key: 'horas', header: 'Mis horas', kind: 'hours', width: '100px' },
   { key: 'presupuesto', header: 'Presupuesto (h)', kind: 'hours', width: '130px' },
-  { key: 'saldo', header: 'Saldo (h)', kind: 'hours', width: '100px', render: (p) => <Saldo value={p.saldo} /> },
+  { key: 'saldo', header: 'Saldo (h)', kind: 'hours', width: '100px', render: (p) => <Saldo value={p.saldo} periodo={p.saldoPeriodo} /> },
 ]
 
 const toBody = (f: ProyectoForm) => ({ codigo: f.codigo, nombre: f.nombre, cliente: f.cliente, fase: f.fase, descripcion: f.descripcion })

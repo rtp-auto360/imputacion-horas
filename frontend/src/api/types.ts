@@ -145,6 +145,7 @@ export type AsignacionRow = {
   proyectoId: number
   codigo: string | null
   proyecto: string
+  cliente: string | null
   fechaDesde: string | null
   fechaHasta: string | null
   usuarioEmail: string

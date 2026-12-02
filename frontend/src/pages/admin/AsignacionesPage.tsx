@@ -19,6 +19,7 @@ type Modo = 'proyecto' | 'usuario' | 'todas'
 const columns: Column<AsignacionRow>[] = [
   { key: 'codigo', header: 'Código', width: '110px' },
   { key: 'proyecto', header: 'Proyecto' },
+  { key: 'cliente', header: 'Cliente' },
   { key: 'usuarioNombre', header: 'Usuario', render: (a) => a.usuarioNombre ?? a.usuarioEmail },
   { key: 'usuarioEmail', header: 'Email' },
   { key: 'fechaDesde', header: 'Válido desde', kind: 'date', width: '125px' },

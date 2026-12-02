@@ -153,6 +153,13 @@ public class ProyectosTests
         Assert.Equal(1, r2.GetProperty("bajas").GetInt32()); // g1 desasignado
 
         await Expect(await admin.PutAsJsonAsync($"/api/admin/asignaciones/proyecto/{g1}", new { usuarios = new[] { SinRol } }), 400);
+
+        // Listado "Todas las asignaciones": lleva el cliente del proyecto y se puede filtrar por él.
+        await Expect(await admin.PutAsJsonAsync($"/api/admin/proyectos/{g2}",
+            new { codigo = "G2", nombre = "Proyecto G2", cliente = "Masorange", fechaDesde = Hoy }), 204);
+        var todas = await Expect(await admin.GetAsync("/api/admin/asignaciones?f.cliente=masor"), 200);
+        Assert.Equal(1, todas.GetProperty("filtered").GetInt32());
+        Assert.Equal("Masorange", todas.GetProperty("items")[0].GetProperty("cliente").GetString());
         await Expect(await admin.PutAsJsonAsync($"/api/admin/asignaciones/usuario/{Usuario}", new { proyectos = new[] { personal } }), 400);
     }
 }

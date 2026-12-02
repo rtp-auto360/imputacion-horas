@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HorasProyecto.Api.Proyectos;
 
 public sealed record AsignacionRow(
-    int ProyectoId, string? Codigo, string Proyecto, DateOnly? FechaDesde, DateOnly? FechaHasta,
+    int ProyectoId, string? Codigo, string Proyecto, string? Cliente, DateOnly? FechaDesde, DateOnly? FechaHasta,
     string UsuarioEmail, string? UsuarioNombre, DateTime AsignadoEn, string AsignadoPor);
 
 public sealed record AsignarUsuariosRequest(List<string> Usuarios);
@@ -34,6 +34,7 @@ public sealed class AsignacionesController(
     [
         new("codigo", "Código", a => a.Codigo),
         new("proyecto", "Proyecto", a => a.Proyecto),
+        new("cliente", "Cliente", a => a.Cliente),
         new("usuarioNombre", "Usuario", a => a.UsuarioNombre ?? a.UsuarioEmail),
         new("usuarioEmail", "Email", a => a.UsuarioEmail),
         new("fechaDesde", "Válido desde", a => a.FechaDesde),
@@ -45,7 +46,7 @@ public sealed class AsignacionesController(
     public async Task<IActionResult> List(CancellationToken ct)
     {
         var rows = await db.ProyectoUsuarios.AsNoTracking()
-            .Select(a => new AsignacionRow(a.ProyectoId, a.Proyecto.Codigo, a.Proyecto.Nombre, a.Proyecto.FechaDesde,
+            .Select(a => new AsignacionRow(a.ProyectoId, a.Proyecto.Codigo, a.Proyecto.Nombre, a.Proyecto.Cliente, a.Proyecto.FechaDesde,
                 a.Proyecto.FechaHasta, a.UsuarioEmail, a.UsuarioNombre, a.AsignadoEn, a.AsignadoPor))
             .ToListAsync(ct);
         return TableEngine.Respond(Request, rows, Columns, "Asignaciones");

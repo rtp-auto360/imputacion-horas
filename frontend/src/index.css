@@ -204,7 +204,10 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .data-table { display: flex; flex-direction: column; gap: 6px; }
 .table-meta { display: flex; align-items: center; justify-content: space-between; }
 .table-count { font-size: 12px; color: var(--text-muted); }
-.table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.table-scroll { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+/* Cabecera y fila de filtros fijas al desplazarse dentro de la tabla (DataTable tiene su propio scroll). */
+.data-table thead { position: sticky; top: 0; z-index: 3; background: var(--bg); box-shadow: 0 1px 0 var(--border); }
+.data-table .filter-row th { border-bottom: 0; }
 .data-table table { width: 100%; border-collapse: collapse; }
 .data-table th, .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
 .data-table thead th { font-weight: 500; color: var(--text-muted); background: var(--bg); white-space: nowrap; }

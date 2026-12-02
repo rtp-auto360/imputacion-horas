@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, FileSpreadsheet, LoaderCircle } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { api } from '../api/client'
 import type { TablePage } from '../api/types'
 import { formatDate, formatDateTime } from '../lib/dates'
@@ -39,6 +39,8 @@ type Props<T> = {
 }
 
 const PAGE = 100
+const MIN_HEIGHT = 280
+const BOTTOM_GAP = 48 // margen inferior de .page-body (40px) + holgura
 
 /**
  * Tabla estándar de la aplicación: orden por cabecera, fila de filtros por columna,
@@ -59,6 +61,23 @@ export function DataTable<T>({
   const [exporting, setExporting] = useState(false)
   const requestId = useRef(0)
   const sentinel = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const [maxHeight, setMaxHeight] = useState<number>()
+
+  // La tabla ocupa el alto disponible hasta el final de la ventana y tiene su propio scroll vertical.
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const fit = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY
+      setMaxHeight(Math.max(MIN_HEIGHT, window.innerHeight - top - BOTTOM_GAP))
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    const observer = new ResizeObserver(fit) // cambia si crece lo que hay encima (filtros, avisos…)
+    observer.observe(document.body)
+    return () => { window.removeEventListener('resize', fit); observer.disconnect() }
+  }, [])
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(filters), 300)
@@ -100,7 +119,7 @@ export function DataTable<T>({
     if (!el || !hasMore) return
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && !loading) void load(items.length)
-    }, { rootMargin: '200px' })
+    }, { root: scroller.current, rootMargin: '200px' })
     observer.observe(el)
     return () => observer.disconnect()
   }, [hasMore, items.length, load, loading])
@@ -136,7 +155,7 @@ export function DataTable<T>({
         </button>
       </div>
 
-      <div className="table-scroll">
+      <div className="table-scroll" ref={scroller} style={{ maxHeight }}>
         <table>
           <thead>
             <tr>
@@ -193,9 +212,10 @@ export function DataTable<T>({
             )}
           </tbody>
         </table>
-      </div>
-      <div ref={sentinel} className="table-sentinel">
-        {loading && <LoaderCircle size={18} className="spin" />}
+        {/* Dentro de la caja con scroll: al llegar al final de la tabla se carga el siguiente bloque. */}
+        <div ref={sentinel} className="table-sentinel">
+          {loading && <LoaderCircle size={18} className="spin" />}
+        </div>
       </div>
     </div>
   )

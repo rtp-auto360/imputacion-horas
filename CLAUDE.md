@@ -114,6 +114,7 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - Imputaciones de usuarios: por defecto, el mes actual. "Rectificar" abre un modal con las horas imputadas como referencia; "Deshacer rectificación" vuelve a las imputadas.
 - Informes: por defecto, el año actual. En "Por proyecto" y "Por persona", pulsar una fila abre el desglose (`agrupar=detalle` filtrado por proyecto o usuario).
 - Configuración: "Probar conexión" no guarda nada; al guardar se llama a `invalidateReglas()` para que el resto de pantallas relean el máximo diario y los fines de semana.
+- DataTable tiene **scroll vertical propio** (2026-12-02): su caja ocupa el alto disponible hasta el final de la ventana (medido con `getBoundingClientRect` + `ResizeObserver`, mínimo 280 px) y la cabecera con la fila de filtros es `sticky`. El centinela del scroll infinito va dentro de esa caja y el `IntersectionObserver` usa la caja como `root`. La página no debe desplazarse por una tabla.
 - En DataTable, la columna de acciones se queda fija a la derecha (`position: sticky`) para que se vea aunque la tabla tenga scroll horizontal. Las acciones van dentro de un `div.td-actions-inner`: nunca poner `display: flex` en un `td`.
 
 ### Importación de proyectos generales desde Excel (2026-12-01)

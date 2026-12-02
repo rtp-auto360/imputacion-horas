@@ -147,6 +147,8 @@ de 2026" (lunes a viernes; hasta el último día con horas si hay en fin de sema
 
 ### Pruebas del backend
 - **`backend/HorasProyecto.Tests`** (xUnit, `dotnet test backend`): arrancan la API real con `WebApplicationFactory` (`TestApp`). Cada prueba tiene su BD propia temporal, una `intranet.db` de prueba generada con el mismo esquema y un reloj fijo (`FakeTimeProvider`, martes 01/12/2026, que no puede retroceder: la hora inicial se pasa al constructor). Usuarios de prueba en `TestApp` (admin, usuario, otro, sin rol, inactivo). Cubren auth, impersonación, reglas de imputación, proyectos, asignaciones, rectificación, informes, motor de tablas y hosting del SPA. Toda regla nueva lleva su prueba aquí.
+- Las pruebas corren en paralelo: para soltar una BD SQLite usar `SqliteConnection.ClearPool(conexión de esa BD)`, **nunca `ClearAllPools()`**, que cierra conexiones de otras pruebas en curso y provoca fallos intermitentes (`ObjectDisposedException: SQLitePCL.sqlite3`) (2026-12-02).
+- `tools/publish.ps1` se guarda en UTF-8 **con BOM**: sin él, Windows PowerShell 5.1 lo lee como ANSI y los acentos salen rotos.
 - Entorno `Testing` en las pruebas: no carga `appsettings.Development.json`, así que el login de desarrollo no existe.
 - `imagenes/datos.xlsx` (no versionado, en `.gitignore`): datos reales de prueba del usuario. Hoja `datos` con columnas `codigo_proyecto, proyecto, fase, fecha_inicio, fecha_fin, cliente, usuario` (proyectos generales y su asignación a usuarios). Nunca subirlo al repositorio.
 - `tools/e2e_api.py`: batería de punta a punta (≈50 comprobaciones de reglas, permisos, impersonación e informes). Instrucciones en su cabecera. Ejecutarla tras cambiar reglas de negocio.

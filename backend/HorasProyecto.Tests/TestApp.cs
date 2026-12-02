@@ -40,12 +40,14 @@ public sealed class TestApp : WebApplicationFactory<Program>
         CreateIntranetDb(IntranetPath);
     }
 
+    private string HorasConnectionString => $"Data Source={Path.Combine(_dir, "horas.db")}";
+
     public string IntranetPath => Path.Combine(_dir, "intranet.db");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Horas", $"Data Source={Path.Combine(_dir, "horas.db")}");
+        builder.UseSetting("ConnectionStrings:Horas", HorasConnectionString);
         builder.UseSetting("Intranet:FallbackDbPath", IntranetPath);
         builder.UseSetting("Jwt:Key", "clave-de-pruebas-de-horas-por-proyecto-0123456789");
         builder.ConfigureServices(services =>
@@ -114,7 +116,8 @@ public sealed class TestApp : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        SqliteConnection.ClearAllPools();
+        // Solo el pool de esta BD: ClearAllPools cerraría conexiones de otras pruebas que corren en paralelo.
+        SqliteConnection.ClearPool(new SqliteConnection(HorasConnectionString));
         try { Directory.Delete(_dir, recursive: true); } catch (IOException) { /* el SO lo limpiará */ }
     }
 

@@ -107,6 +107,7 @@ public class TipoPresupuestoTests
         var path = Path.Combine(Path.GetTempPath(), "horas-tests", $"mig-{Guid.NewGuid():N}.db");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var options = new DbContextOptionsBuilder<HorasDbContext>().UseSqlite($"Data Source={path}").Options;
+        var connectionString = $"Data Source={path}";
         try
         {
             await using (var db = new HorasDbContext(options))
@@ -129,7 +130,7 @@ public class TipoPresupuestoTests
         }
         finally
         {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            Microsoft.Data.Sqlite.SqliteConnection.ClearPool(new Microsoft.Data.Sqlite.SqliteConnection(connectionString));
             File.Delete(path);
         }
     }

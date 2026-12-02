@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Genera la carpeta lista para copiar al sitio IIS de la VM (app3.berocam.com).
 

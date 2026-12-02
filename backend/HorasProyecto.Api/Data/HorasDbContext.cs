@@ -26,6 +26,8 @@ public sealed class HorasDbContext(DbContextOptions<HorasDbContext> options) : D
             e.Property(p => p.Fase).HasMaxLength(200);
             e.Property(p => p.Descripcion).HasMaxLength(2000);
             e.Property(p => p.TipoPresupuesto).HasMaxLength(1);
+            e.Property(p => p.SupervisorEmail).HasMaxLength(320);
+            e.Property(p => p.SupervisorNombre).HasMaxLength(200);
             e.Property(p => p.Tipo).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(p => p.Tipo);
             e.HasIndex(p => p.PropietarioEmail);

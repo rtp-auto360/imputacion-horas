@@ -33,6 +33,8 @@ type Props<T> = {
   /** Acciones por fila (botones de icono) en la última columna. */
   actions?: (row: T) => ReactNode
   onRowClick?: (row: T) => void
+  /** Texto que se muestra al pasar el ratón por la fila (atributo title). */
+  rowTitle?: (row: T) => string | undefined
   /** Cambiar este valor fuerza la recarga (tras crear, editar o borrar). */
   refreshKey?: unknown
   emptyText?: string
@@ -48,7 +50,7 @@ const BOTTOM_GAP = 48 // margen inferior de .page-body (40px) + holgura
  * Orden, filtros y paginación se resuelven en el servidor.
  */
 export function DataTable<T>({
-  endpoint, columns, rowKey, params, defaultSort, exportName, actions, onRowClick, refreshKey, emptyText = 'No hay registros.',
+  endpoint, columns, rowKey, params, defaultSort, exportName, actions, onRowClick, rowTitle, refreshKey, emptyText = 'No hay registros.',
 }: Props<T>) {
   const toast = useToast()
   const [sort, setSort] = useState(defaultSort ?? null)
@@ -194,7 +196,8 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {items.map((row) => (
-              <tr key={rowKey(row)} className={onRowClick ? 'clickable' : undefined} onClick={onRowClick ? () => onRowClick(row) : undefined}>
+              <tr key={rowKey(row)} className={onRowClick ? 'clickable' : undefined} title={rowTitle?.(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}>
                 {columns.map((c) => (
                   <td key={c.key} style={{ textAlign: c.align ?? defaultAlign(c.kind) }}>
                     {c.render ? c.render(row) : formatCell((row as Record<string, unknown>)[c.key], c.kind)}

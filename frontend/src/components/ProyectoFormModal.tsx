@@ -4,12 +4,15 @@ import type { ProyectoForm } from '../api/types'
 import { hoursInputText, parseHours } from '../lib/format'
 import { TIPO_PRESUPUESTO_DEFECTO, TIPOS_PRESUPUESTO } from '../lib/tiposPresupuesto'
 import { Modal } from './Modal'
+import { SearchSelect, type Option } from './SearchSelect'
 import { useToast } from './Toast'
 
 type Props = {
   title: string
   /** Generales: código obligatorio y fechas de validez. */
   general: boolean
+  /** Usuarios elegibles como supervisor (solo generales). */
+  supervisores?: Option[] | null
   initial?: Partial<ProyectoForm>
   onSubmit: (form: ProyectoForm) => Promise<void>
   onClose: () => void
@@ -19,7 +22,7 @@ const CODIGO = /^[A-Za-z0-9]{0,10}$/
 const MAX_PRESUPUESTO = 1_000_000
 
 /** Alta y edición de proyectos (personales del usuario y, en admin, generales y personales). */
-export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }: Props) {
+export function ProyectoFormModal({ title, general, supervisores, initial, onSubmit, onClose }: Props) {
   const toast = useToast()
   const [form, setForm] = useState<ProyectoForm>({
     codigo: initial?.codigo ?? '',
@@ -31,6 +34,7 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
     fechaHasta: initial?.fechaHasta ?? '',
     presupuesto: initial?.presupuesto ?? '0',
     tipoPresupuesto: initial?.tipoPresupuesto ?? TIPO_PRESUPUESTO_DEFECTO,
+    supervisorEmail: initial?.supervisorEmail ?? '',
   })
   const [saving, setSaving] = useState(false)
   const set = (k: keyof ProyectoForm) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -52,6 +56,7 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
         fechaHasta: general ? form.fechaHasta || undefined : undefined,
         presupuesto: general ? String(presupuesto ?? 0) : undefined,
         tipoPresupuesto: general ? form.tipoPresupuesto : undefined,
+        supervisorEmail: general ? form.supervisorEmail ?? '' : undefined,
       })
       onClose()
     } catch (e) {
@@ -115,6 +120,14 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
               <small className={presupuestoOk ? 'hint' : 'hint hint-error'}>Horas presupuestadas; 0 si no tiene.</small>
             </label>
             {!fechasOk && form.fechaDesde && <small className="hint hint-error span-3">La fecha final no puede ser anterior a la inicial.</small>}
+            {supervisores !== undefined && (
+              <div className="field span-3">
+                <span>Supervisor</span>
+                <SearchSelect options={supervisores} value={form.supervisorEmail || null}
+                  onChange={(v) => setForm((f) => ({ ...f, supervisorEmail: v ?? '' }))}
+                  placeholder="Buscar usuario" emptyLabel="Sin supervisor" ariaLabel="Supervisor" />
+              </div>
+            )}
           </>
         )}
         <label className="field span-3">

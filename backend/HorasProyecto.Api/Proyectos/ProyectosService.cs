@@ -2,16 +2,19 @@ using HorasProyecto.Api.Auditing;
 using HorasProyecto.Api.Auth;
 using HorasProyecto.Api.Common;
 using HorasProyecto.Api.Data;
+using HorasProyecto.Api.Intranet;
 using Microsoft.EntityFrameworkCore;
 
 namespace HorasProyecto.Api.Proyectos;
 
 /// <param name="Presupuesto">Solo generales. null = conservar el actual (0 si es nuevo); así la importación desde Excel no lo pisa.</param>
 /// <param name="TipoPresupuesto">Solo generales: C, A, S o M. null = conservar el actual (C si es nuevo).</param>
+/// <param name="SupervisorEmail">Solo generales. null = conservar el actual; "" = quitar el supervisor.</param>
 public sealed record ProyectoRequest(
     string? Codigo, string? Nombre, string? Cliente, string? Fase, string? Descripcion, DateOnly? FechaDesde, DateOnly? FechaHasta,
     double? Presupuesto = null,
-    string? TipoPresupuesto = null);
+    string? TipoPresupuesto = null,
+    string? SupervisorEmail = null);
 
 /// <summary>Fila de "Mis proyectos": personales propios y generales asignados. Horas = las del usuario.</summary>
 /// <summary>Horas = las del usuario; Presupuesto y Saldo son del proyecto (todos los usuarios).</summary>
@@ -66,11 +69,13 @@ public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, st
 public sealed record ProyectoAdminRow(
     int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
     string? PropietarioEmail, string? PropietarioNombre, DateOnly? FechaDesde, DateOnly? FechaHasta, double Presupuesto,
-    string? TipoPresupuesto, int Usuarios, double Horas, double Saldo, string? SaldoPeriodo, DateTime CreadoEn);
+    string? TipoPresupuesto, int Usuarios, double Horas, double Saldo, string? SaldoPeriodo, DateTime CreadoEn,
+    string? SupervisorEmail, string? SupervisorNombre);
 
 public sealed record ImpactoBorrado(int ProyectoId, string Nombre, int Imputaciones, double Horas, int Usuarios);
 
-public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditService audit, Calendario calendario)
+public sealed class ProyectosService(
+    HorasDbContext db, CurrentUser user, AuditService audit, Calendario calendario, IntranetDirectory directory)
 {
     public const string TextoGeneral = "General";
     public const string TextoPersonal = "Personal";
@@ -233,7 +238,8 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             return new ProyectoAdminRow(
                 p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Texto(p.Tipo),
                 p.PropietarioEmail, p.PropietarioNombre, p.FechaDesde, p.FechaHasta, p.Presupuesto,
-                p.TipoPresupuesto, f.Usuarios, f.Horas, saldos[p.Id].Saldo, saldos[p.Id].Periodo, p.CreadoEn);
+                p.TipoPresupuesto, f.Usuarios, f.Horas, saldos[p.Id].Saldo, saldos[p.Id].Periodo, p.CreadoEn,
+                p.SupervisorEmail, p.SupervisorNombre);
         }).ToList();
     }
 
@@ -241,6 +247,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
     {
         var p = new Proyecto { Tipo = TipoProyecto.General, CreadoPor = user.RealEmail, CreadoEn = DateTime.UtcNow };
         Aplicar(p, r);
+        await AplicarSupervisorAsync(p, r.SupervisorEmail, ct);
         await ComprobarCodigoGeneralUnicoAsync(p.Codigo!, p.Fase, null, ct);
         db.Proyectos.Add(p);
         await GuardarConAuditoriaAsync(p, "crear", null, ct);
@@ -294,6 +301,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         Aplicar(p, r);
         if (p.Tipo == TipoProyecto.General)
         {
+            await AplicarSupervisorAsync(p, r.SupervisorEmail, ct);
             await ComprobarCodigoGeneralUnicoAsync(p.Codigo!, p.Fase, p.Id, ct);
             await ComprobarRangoAsync(p, ct);
         }
@@ -304,6 +312,37 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
     }
 
     public const double MaxPresupuesto = 1_000_000;
+
+    /// <summary>
+    /// Supervisor de un general: null = no tocar, "" = quitarlo; si no, debe ser un usuario de la Intranet
+    /// con acceso a la aplicación. Se guarda el nombre como snapshot.
+    /// </summary>
+    private async Task AplicarSupervisorAsync(Proyecto p, string? email, CancellationToken ct)
+    {
+        if (email is null)
+        {
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            p.SupervisorEmail = null;
+            p.SupervisorNombre = null;
+            return;
+        }
+
+        var normalized = email.Trim().ToLowerInvariant();
+        if (normalized == p.SupervisorEmail)
+        {
+            return; // sin cambios: no se revalida (puede haber perdido el acceso después)
+        }
+        var u = await directory.FindUserAsync(normalized, ct);
+        if (u is null || !u.Autorizado)
+        {
+            throw ApiException.BadRequest($"{normalized} no puede ser supervisor: no tiene acceso a Horas por proyecto en la Intranet.");
+        }
+        p.SupervisorEmail = u.Email;
+        p.SupervisorNombre = u.Nombre;
+    }
 
     internal static void Aplicar(Proyecto p, ProyectoRequest r)
     {
@@ -367,6 +406,8 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             p.FechaHasta = null;
             p.Presupuesto = 0;
             p.TipoPresupuesto = null;
+            p.SupervisorEmail = null;
+            p.SupervisorNombre = null;
         }
     }
 
@@ -430,6 +471,6 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
 
     internal static object Snapshot(Proyecto p) => new
     {
-        p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta, p.Presupuesto, p.TipoPresupuesto,
+        p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta, p.Presupuesto, p.TipoPresupuesto, p.SupervisorEmail,
     };
 }

@@ -429,3 +429,6 @@ code { padding: 1px 5px; border-radius: 4px; background: var(--surface-2); font-
 /* Leyenda (tipos de presupuesto en Gestión de proyectos) */
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
 .legend strong { color: var(--text); font-weight: 500; }
+
+/* Dentro de un modal el cuerpo tiene scroll: el desplegable con buscador se abre integrado (no flotante) para no quedar cortado. */
+.modal .search-select-panel { position: static; width: 100%; margin-top: 4px; box-shadow: none; }

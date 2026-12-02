@@ -221,6 +221,16 @@ namespace HorasProyecto.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("propietario_nombre");
 
+                    b.Property<string>("SupervisorEmail")
+                        .HasMaxLength(320)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("supervisor_email");
+
+                    b.Property<string>("SupervisorNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("supervisor_nombre");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasMaxLength(20)

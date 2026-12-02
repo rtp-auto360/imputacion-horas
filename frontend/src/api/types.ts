@@ -113,6 +113,8 @@ export type ProyectoForm = {
   presupuesto?: string
   /** Solo generales: C, A, S o M. */
   tipoPresupuesto?: string
+  /** Solo generales: email del supervisor; '' = sin supervisor. */
+  supervisorEmail?: string
 }
 
 // ---------- Administración ----------
@@ -137,6 +139,9 @@ export type ProyectoAdminRow = {
   saldo: number
   saldoPeriodo: string | null
   creadoEn: string
+  /** Solo generales: supervisor (no se muestra como columna, sino como tooltip de la fila). */
+  supervisorEmail: string | null
+  supervisorNombre: string | null
 }
 
 export type ImpactoBorrado = { proyectoId: number; nombre: string; imputaciones: number; horas: number; usuarios: number }

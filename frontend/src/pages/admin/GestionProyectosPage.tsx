@@ -50,11 +50,13 @@ const toBody = (f: ProyectoForm, general: boolean) => ({
   fechaDesde: general ? f.fechaDesde : null, fechaHasta: general ? f.fechaHasta || null : null,
   presupuesto: general ? Number(f.presupuesto ?? 0) : null,
   tipoPresupuesto: general ? f.tipoPresupuesto : null,
+  supervisorEmail: general ? f.supervisorEmail ?? '' : null,
 })
 
 const toForm = (p: ProyectoAdminRow): ProyectoForm => ({
   codigo: p.codigo ?? '', nombre: p.nombre, cliente: p.cliente ?? '', fase: p.fase ?? '', descripcion: p.descripcion ?? '',
   fechaDesde: p.fechaDesde ?? '', fechaHasta: p.fechaHasta ?? '', presupuesto: hoursInputText(p.presupuesto), tipoPresupuesto: p.tipoPresupuesto ?? undefined,
+  supervisorEmail: p.supervisorEmail ?? '',
 })
 
 export default function GestionProyectosPage() {
@@ -73,6 +75,16 @@ export default function GestionProyectosPage() {
   const userOptions = useMemo(
     () => usuarios?.map((u) => ({ value: u.email, label: nombreUsuario(u), sub: u.email })) ?? null,
     [usuarios])
+
+  /** Usuarios con acceso; si el supervisor actual ya no lo tiene, se añade para no ocultarlo. */
+  function opcionesSupervisor(row?: ProyectoAdminRow) {
+    if (!userOptions) return null
+    if (!row?.supervisorEmail || userOptions.some((o) => o.value === row.supervisorEmail)) return userOptions
+    return [
+      { value: row.supervisorEmail, label: `${row.supervisorNombre ?? row.supervisorEmail} (sin acceso)`, sub: row.supervisorEmail },
+      ...userOptions,
+    ]
+  }
 
   async function submit(f: ProyectoForm) {
     const isGeneral = form!.general
@@ -145,6 +157,9 @@ export default function GestionProyectosPage() {
             emptyText="No hay proyectos generales."
             refreshKey={refresh}
             actions={actions}
+            rowTitle={(p) => p.supervisorEmail
+              ? `Supervisor: ${p.supervisorNombre ?? p.supervisorEmail} (${p.supervisorEmail})`
+              : 'Sin supervisor'}
           />
           </>
         ) : (
@@ -174,6 +189,7 @@ export default function GestionProyectosPage() {
         <ProyectoFormModal
           title={form.row ? `Modificar proyecto ${form.general ? 'general' : 'personal'}` : 'Nuevo proyecto general'}
           general={form.general}
+          supervisores={form.general ? opcionesSupervisor(form.row) : undefined}
           initial={form.row ? toForm(form.row) : undefined}
           onSubmit={submit}
           onClose={() => setForm(null)}

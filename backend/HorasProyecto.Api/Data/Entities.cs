@@ -34,6 +34,10 @@ public sealed class Proyecto
     /// <summary>Solo generales: tipo de presupuesto C/A/S/M (ver TiposPresupuesto). Por defecto C. En personales, null.</summary>
     public string? TipoPresupuesto { get; set; }
 
+    /// <summary>Solo generales: supervisor (email en minúsculas de un usuario con acceso a la aplicación). Opcional.</summary>
+    public string? SupervisorEmail { get; set; }
+    public string? SupervisorNombre { get; set; }
+
     public string CreadoPor { get; set; } = "";
     public DateTime CreadoEn { get; set; }
     public string? ModificadoPor { get; set; }

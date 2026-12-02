@@ -432,3 +432,16 @@ code { padding: 1px 5px; border-radius: 4px; background: var(--surface-2); font-
 
 /* Dentro de un modal el cuerpo tiene scroll: el desplegable con buscador se abre integrado (no flotante) para no quedar cortado. */
 .modal .search-select-panel { position: static; width: 100%; margin-top: 4px; box-shadow: none; }
+
+/* ---------- Resumen proyectos ---------- */
+.page-header-filter { margin: 0; }
+.page-header-filter .search-select { min-width: 360px; }
+.resumen-situacion { margin-bottom: 24px; }
+.resumen-situacion h2 { font-size: 18px; }
+.resumen-situacion > p { margin: 4px 0 12px; }
+.situacion-table th, .situacion-table td { white-space: nowrap; }
+.situacion-table td { font-size: 15px; font-weight: 500; padding: 12px 10px; }
+.situacion-table td.num { font-variant-numeric: tabular-nums; }
+.situacion-table .badge { margin-left: 6px; }
+.resumen-personas h3 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; font-size: 16px; }
+.resumen-personas h3 .hint { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }

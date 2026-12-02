@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage'
 import MisHorasPage from './pages/MisHorasPage'
 import MisProyectosPage from './pages/MisProyectosPage'
 import ResumenAnualPage from './pages/ResumenAnualPage'
+import ResumenProyectosPage from './pages/ResumenProyectosPage'
 import AsignacionesPage from './pages/admin/AsignacionesPage'
 import ConfiguracionPage from './pages/admin/ConfiguracionPage'
 import GestionProyectosPage from './pages/admin/GestionProyectosPage'
@@ -34,6 +35,7 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={<MisHorasPage />} />
         <Route path="resumen" element={<ResumenAnualPage />} />
+        <Route path="resumen-proyectos" element={<ResumenProyectosPage />} />
         <Route path="proyectos" element={<MisProyectosPage />} />
         <Route path="admin">
           <Route path="proyectos" element={<RequireAdmin><GestionProyectosPage /></RequireAdmin>} />

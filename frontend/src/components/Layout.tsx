@@ -1,5 +1,5 @@
 import {
-  BarChart3, CalendarDays, ClipboardList, FileBarChart, FolderCog, FolderKanban, LogOut, Menu, Settings, Undo2, UserCog, Users, X,
+  BarChart3, CalendarDays, ClipboardList, FileBarChart, FolderCog, FolderKanban, FolderSearch, LogOut, Menu, Settings, Undo2, UserCog, Users, X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
@@ -12,6 +12,7 @@ type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean }
 const userNav: NavItem[] = [
   { to: '/', label: 'Mis horas', icon: <CalendarDays size={18} />, end: true },
   { to: '/resumen', label: 'Resumen anual', icon: <BarChart3 size={18} /> },
+  { to: '/resumen-proyectos', label: 'Resumen proyectos', icon: <FolderSearch size={18} /> },
   { to: '/proyectos', label: 'Mis proyectos', icon: <FolderKanban size={18} /> },
 ]
 

@@ -230,3 +230,45 @@ export type ResultadoImportacion = {
   avisos: string[]
   errores: string[]
 }
+
+// ---------- Resumen proyectos ----------
+
+export type ProyectoResumible = {
+  id: number
+  codigo: string | null
+  nombre: string
+  cliente: string | null
+  fase: string | null
+  fechaDesde: string | null
+  fechaHasta: string | null
+  esSupervisor: boolean
+}
+
+export type SituacionProyecto = {
+  id: number
+  codigo: string | null
+  nombre: string
+  cliente: string | null
+  fase: string | null
+  fechaDesde: string | null
+  fechaHasta: string | null
+  supervisorEmail: string | null
+  supervisorNombre: string | null
+  personas: number
+  personasConHoras: number
+  horas: number
+  presupuesto: number
+  tipoPresupuesto: string | null
+  saldo: number
+  saldoPeriodo: string | null
+  veTodasLasPersonas: boolean
+}
+
+export type PersonaProyectoRow = {
+  email: string
+  nombre: string | null
+  asignado: boolean
+  horas: number
+  dias: number
+  ultimaImputacion: string | null
+}

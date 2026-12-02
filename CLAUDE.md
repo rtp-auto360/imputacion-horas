@@ -123,6 +123,12 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - DataTable tiene **scroll vertical propio** (2026-12-02): su caja ocupa el alto disponible hasta el final de la ventana (medido con `getBoundingClientRect` + `ResizeObserver`, mínimo 280 px) y la cabecera con la fila de filtros es `sticky`. El centinela del scroll infinito va dentro de esa caja y el `IntersectionObserver` usa la caja como `root`. La página no debe desplazarse por una tabla.
 - En DataTable, la columna de acciones se queda fija a la derecha (`position: sticky`) para que se vea aunque la tabla tenga scroll horizontal. Las acciones van dentro de un `div.td-actions-inner`: nunca poner `display: flex` en un `td`.
 
+### Resumen proyectos (2026-12-02)
+- Opción de menú para todos, debajo de "Resumen anual": `/resumen-proyectos` (`pages/ResumenProyectosPage`) → `api/resumen-proyectos` (`Proyectos/ResumenProyectosController`). El proyecto elegido va en la URL (`?proyecto=`).
+- **Proyectos elegibles** (solo generales y **sin mirar fechas**): admin = todos; resto = los asignados y los que supervisa. Se eligen con `SearchSelect` (busca por código, nombre, fase y cliente). Cualquier otro devuelve 404.
+- **Situación** (cifras de todo el proyecto, las vea quien las vea): inicio, fin, personas (asignadas ∪ con horas), personas con horas, total de horas vigentes de todos desde siempre, presupuesto con tipo y saldo con su periodo.
+- **Personas** (DataTable): asignadas o con horas, con Asignado sí/no, horas, días con horas y última imputación. **Admin y supervisor del proyecto ven a todos; un usuario normal, solo su fila** (`veTodasLasPersonas`). Siempre sobre el usuario efectivo (respeta "Ver como").
+
 ### Importación de proyectos generales desde Excel (2026-12-01)
 - Gestión de proyectos → Generales → "Importar Excel" (`ImportarProyectosModal`) → `POST /api/admin/importacion/proyectos` (multipart, campo `archivo`, ≤5 MB). Sin `?aplicar=true` solo simula.
 - Formato de `datos.xlsx`: columnas por nombre de cabecera `codigo_proyecto, proyecto, fase, fecha_inicio, fecha_fin, cliente, usuario` (`nombre_usuario` se ignora; el nombre se toma de la Intranet). Fechas como fecha de Excel, número de serie o texto `dd/MM/yyyy` / `yyyy-MM-dd`.

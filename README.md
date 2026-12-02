@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-En Azure Portal (registro `9690d381-b489-4459-9a26-24205a60b7eb`), plataforma SPA, añadir la redirect URI `http://localhost:5190` y la de producción.
+En Azure Portal (registro `376395d7-6644-49d2-976a-4fe827b979d4`), plataforma SPA, añadir la redirect URI `http://localhost:5190` y la de producción.
 
 ## Pruebas
 

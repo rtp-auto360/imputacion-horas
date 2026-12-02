@@ -115,7 +115,7 @@ configuracion
 5. **Eliminar semanal:** borra todas las horas de ese proyecto en la semana visible.
 6. **Impersonación:** el admin actúa como el usuario (lectura y escritura); todo queda en auditoría con el admin real.
 7. **Campos de proyecto:** código, nombre, descripción. Fechas de validez solo en generales.
-8. **Entra ID:** se reutiliza el registro `9690d381-b489-4459-9a26-24205a60b7eb` (tenant `common`); hay que añadir los redirect URI SPA del nuevo front (local y producción).
+8. **Entra ID:** se reutiliza el registro `376395d7-6644-49d2-976a-4fe827b979d4` (tenant `common`); hay que añadir los redirect URI SPA del nuevo front (local y producción).
 9. **Ruta BD Intranet:** gestionada por el admin en Configuración; `appsettings.json` guarda una ruta de respaldo que se usa si la configurada no es válida.
 10. **Despliegue:** IIS, en el mismo servidor público que la Intranet. Se actualizará la entrada "Imputación horas" de la tabla `aplicaciones` cuando haya URL definitiva.
 11. **Diseño:** fondo beige claro, botones negros, menú lateral, Inter, iconos lucide, logo `berocam_logo.svg`.

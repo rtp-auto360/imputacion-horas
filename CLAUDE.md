@@ -26,7 +26,7 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 
 ## Autenticación y autorización
 
-- Entra ID con el registro de la Intranet: ClientId `9690d381-b489-4459-9a26-24205a60b7eb`, tenant `common`. Redirect URIs SPA necesarias: `http://localhost:5190` y la de producción.
+- Entra ID con registro propio (desde el 2026-12-02; antes se reutilizaba el de la Intranet, `9690d381-…`): ClientId `376395d7-6644-49d2-976a-4fe827b979d4`, tenant `common`. Redirect URIs SPA necesarias: `http://localhost:5190` y la de producción.
 - Flujo (igual que IntranetBerocam): el front obtiene un id_token con MSAL → `POST /api/auth/login` → el back lo valida contra las claves de Entra y emite un **JWT propio** (HS256, `Jwt:Key` ≥ 32 caracteres).
 - Usuarios y roles se leen de la BD de IntranetBerocam (`intranet.db`) **en solo lectura**:
   `usuarios(usuario_id, usuario = email, nombre, activo)`, `roles_app(rol_app_id, rol)`, `usuarios_rol(usuario_id, rol_app_id)`.

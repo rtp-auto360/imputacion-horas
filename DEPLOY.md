@@ -41,7 +41,7 @@ La publicación **no** incluye `appsettings.Development.json` ni `appsettings.Pr
    icacls "D:\Datos\HorasProyecto" /grant "IIS AppPool\HorasProyecto:(OI)(CI)M"
    icacls "<carpeta de intranet.db>" /grant "IIS AppPool\HorasProyecto:(OI)(CI)M"
    ```
-7. **Microsoft Entra** (registro `9690d381-b489-4459-9a26-24205a60b7eb`) → *Authentication* → plataforma **SPA** → añadir la redirect URI `https://app3.berocam.com`.
+7. **Microsoft Entra** (registro `376395d7-6644-49d2-976a-4fe827b979d4`) → *Authentication* → plataforma **SPA** → añadir la redirect URI `https://app3.berocam.com`.
 8. **Intranet**:
    - Actualizar la aplicación "Imputación horas" (hoy apunta a elpais.com) con la URL `https://app3.berocam.com`, desde la administración de la Intranet o con:
      ```sql

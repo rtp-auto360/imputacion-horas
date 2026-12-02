@@ -124,6 +124,15 @@ Si una decisión cambia, se edita la entrada existente; no se acumulan contradic
 - Cualquier error (código no válido, fechas, datos distintos para el mismo código + fase, rango que deja horas fuera) bloquea la importación entera. Los usuarios que no existen, están inactivos o no tienen rol generan **avisos** (uno por usuario) y no se asignan, pero no bloquean.
 - Dato real: en la Intranet, la mayoría de los usuarios del Excel estaban **inactivos** (`activo = 0`) y sin roles. Hay que activarlos y darles el rol en la Intranet, y después reimportar.
 
+### Exportación "Fichero reporte horas" (2026-12-02)
+- Botón "Exportar Excel" en Mis horas, a la izquierda de Semana/Mes, **solo en la vista semanal** → `GET /api/imputaciones/reporte-semanal?fecha=&soloConHoras=` (`Exportacion/ReporteSemanalService`). Respeta la impersonación.
+- Reproduce el Excel de ejemplo de Berocam (`Reporte horas/2026/20261106-rtp-Fichero reporte horas.xlsx`): hoja "Horas semanales", logo (`Exportacion/logo-berocam.jpeg`, recurso incrustado), título azul `#0081FF`, columnas Mes | Semana | Cliente + Proyecto | Cantidad de horas, Mes y Semana combinados, mínimo 10 filas de datos (más si hay más proyectos), TOTAL con `SUM`. Fuentes Source Sans Pro, anchos y altos del ejemplo, sin cuadrícula, zoom 130 %.
+- Nombre: `{viernes de la semana yyyyMMdd}-{parte del email antes de @}-Fichero reporte horas.xlsx`.
+- Proyectos: los mismos que se ven en pantalla (también los de 0 h, salvo con "Solo proyectos con horas"); texto "Cliente. Proyecto" o solo el nombre si no hay cliente; si dos coinciden, se añade la fase. Horas vigentes (rectificadas).
+- Semana: "Del 2 al 6 de noviembre
+de 2026" (lunes a viernes; hasta el último día con horas si hay en fin de semana). Si cruza meses, Mes = "Noviembre / Diciembre".
+- Se guarda con `EvaluateFormulasBeforeSaving` para que el TOTAL tenga valor en las vistas previas (Outlook, Teams), que no recalculan.
+
 ### Pruebas del backend
 - **`backend/HorasProyecto.Tests`** (xUnit, `dotnet test backend`): arrancan la API real con `WebApplicationFactory` (`TestApp`). Cada prueba tiene su BD propia temporal, una `intranet.db` de prueba generada con el mismo esquema y un reloj fijo (`FakeTimeProvider`, martes 01/12/2026, que no puede retroceder: la hora inicial se pasa al constructor). Usuarios de prueba en `TestApp` (admin, usuario, otro, sin rol, inactivo). Cubren auth, impersonación, reglas de imputación, proyectos, asignaciones, rectificación, informes, motor de tablas y hosting del SPA. Toda regla nueva lleva su prueba aquí.
 - Entorno `Testing` en las pruebas: no carga `appsettings.Development.json`, así que el login de desarrollo no existe.

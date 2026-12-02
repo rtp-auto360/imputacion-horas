@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Lock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, FileSpreadsheet, LoaderCircle, Lock, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../api/client'
 import type { DiaImputacion, ProyectoPeriodo, ResumenPeriodo } from '../api/types'
@@ -36,6 +36,7 @@ export default function MisHorasPage() {
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
   const [soloConHoras, setSoloConHoras] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [exportando, setExportando] = useState(false)
   const [editing, setEditing] = useState<ProyectoPeriodo | null>(null)
   const [confirm, setConfirm] = useState<Confirmacion | null>(null)
 
@@ -61,6 +62,18 @@ export default function MisHorasPage() {
   const periodoTexto = period.mode === 'semana' ? `la semana del ${formatWeekRange(period.desde)}` : formatMonth(period.desde)
   const hoy = today()
   const fechaPropuesta = hoy >= period.desde && hoy <= period.hasta ? hoy : period.hasta < hoy ? period.hasta : hoy
+
+  /** "Fichero reporte horas" de Berocam de la semana visible (respeta "Solo proyectos con horas"). */
+  async function exportarSemana() {
+    setExportando(true)
+    try {
+      await api.download('/api/imputaciones/reporte-semanal', { fecha: period.desde, soloConHoras }, 'Fichero reporte horas.xlsx')
+    } catch (e) {
+      toast.error(e)
+    } finally {
+      setExportando(false)
+    }
+  }
 
   function toggle(id: number) {
     setExpanded((s) => {
@@ -90,6 +103,11 @@ export default function MisHorasPage() {
   return (
     <>
       <PageHeader title="Mis horas">
+        {period.mode === 'semana' && (
+          <button className="btn btn-secondary" onClick={exportarSemana} disabled={exportando} title="Fichero reporte horas de la semana visible">
+            {exportando ? <LoaderCircle size={18} className="spin" /> : <FileSpreadsheet size={18} />} Exportar Excel
+          </button>
+        )}
         <PeriodNav period={period} onChange={setPeriod} />
         <button className="btn btn-primary" onClick={() => setAdding(true)} disabled={!reglas}>
           <Plus size={18} /> Añadir

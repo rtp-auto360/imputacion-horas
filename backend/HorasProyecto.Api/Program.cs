@@ -41,6 +41,7 @@ builder.Services.AddSingleton<Calendario>();
 builder.Services.AddScoped<ProyectosService>();
 builder.Services.AddScoped<ImputacionesService>();
 builder.Services.AddScoped<HorasProyecto.Api.Importacion.ImportacionService>();
+builder.Services.AddScoped<HorasProyecto.Api.Exportacion.ReporteSemanalService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

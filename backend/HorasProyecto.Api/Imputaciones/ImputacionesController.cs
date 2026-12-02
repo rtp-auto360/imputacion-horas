@@ -1,3 +1,4 @@
+using HorasProyecto.Api.Exportacion;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +23,18 @@ public sealed class ImputacionesController(ImputacionesService service) : Contro
     [HttpGet("anual")]
     public Task<ResumenAnualDto> Anual([FromQuery] int anio, [FromQuery] string? agrupacion, CancellationToken ct) =>
         service.AnualAsync(anio, agrupacion ?? "mes", ct);
+
+    /// <summary>
+    /// "Fichero reporte horas" de la semana que contiene ?fecha= (formato Excel de Berocam).
+    /// ?soloConHoras=true omite los proyectos sin horas, como el check de Mis horas.
+    /// </summary>
+    [HttpGet("reporte-semanal")]
+    public async Task<IActionResult> ReporteSemanal(
+        [FromQuery] DateOnly fecha, [FromQuery] bool soloConHoras, [FromServices] ReporteSemanalService reporte, CancellationToken ct)
+    {
+        var archivo = await reporte.GenerarAsync(fecha, soloConHoras, ct);
+        return File(archivo.Contenido, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", archivo.Nombre);
+    }
 
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] CrearImputacionRequest request, CancellationToken ct)

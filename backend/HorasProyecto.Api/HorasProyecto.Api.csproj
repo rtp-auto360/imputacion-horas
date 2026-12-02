@@ -14,6 +14,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Logo del Excel de reporte semanal (mismo que el fichero de ejemplo de Berocam). -->
+    <EmbeddedResource Include="Exportacion\logo-berocam.jpeg" LogicalName="logo-berocam.jpeg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.23" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">

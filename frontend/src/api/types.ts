@@ -101,6 +101,8 @@ export type ProyectoForm = {
   descripcion: string
   fechaDesde?: string
   fechaHasta?: string
+  /** Solo generales: horas presupuestadas como texto del formulario ("120,5"). */
+  presupuesto?: string
 }
 
 // ---------- Administración ----------
@@ -117,6 +119,7 @@ export type ProyectoAdminRow = {
   propietarioNombre: string | null
   fechaDesde: string | null
   fechaHasta: string | null
+  presupuesto: number
   usuarios: number
   horas: number
   creadoEn: string

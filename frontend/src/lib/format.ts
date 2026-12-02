@@ -6,6 +6,9 @@ export function formatHours(value: number | null | undefined): string {
   return value.toLocaleString(es, { maximumFractionDigits: 2 })
 }
 
+/** Número para un campo editable: sin separador de miles y con coma decimal ("12000,5"). */
+export const hoursInputText = (value: number) => String(value).replace('.', ',')
+
 /** Acepta "7,5" o "7.5". Devuelve null si no es un número. */
 export function parseHours(text: string): number | null {
   const clean = text.trim().replace(',', '.')

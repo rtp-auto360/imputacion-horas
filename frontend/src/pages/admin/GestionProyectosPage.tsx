@@ -11,7 +11,7 @@ import { ProyectoFormModal } from '../../components/ProyectoFormModal'
 import { SearchSelect } from '../../components/SearchSelect'
 import { Tabs } from '../../components/Tabs'
 import { useToast } from '../../components/Toast'
-import { formatHours } from '../../lib/format'
+import { formatHours, hoursInputText } from '../../lib/format'
 import { nombreUsuario, useUsuarios } from '../../lib/useUsuarios'
 
 type Pestana = 'generales' | 'personales'
@@ -23,6 +23,7 @@ const generalesColumns: Column<ProyectoAdminRow>[] = [
   { key: 'fase', header: 'Fase' },
   { key: 'fechaDesde', header: 'Válido desde', kind: 'date', width: '125px' },
   { key: 'fechaHasta', header: 'Válido hasta', kind: 'date', width: '125px' },
+  { key: 'presupuesto', header: 'Presupuesto (h)', kind: 'hours', width: '130px' },
   { key: 'usuarios', header: 'Usuarios', kind: 'number', width: '100px' },
   { key: 'horas', header: 'Horas', kind: 'hours', width: '90px' },
 ]
@@ -40,11 +41,12 @@ const personalesColumns: Column<ProyectoAdminRow>[] = [
 const toBody = (f: ProyectoForm, general: boolean) => ({
   codigo: f.codigo, nombre: f.nombre, cliente: f.cliente, fase: f.fase, descripcion: f.descripcion,
   fechaDesde: general ? f.fechaDesde : null, fechaHasta: general ? f.fechaHasta || null : null,
+  presupuesto: general ? Number(f.presupuesto ?? 0) : null,
 })
 
 const toForm = (p: ProyectoAdminRow): ProyectoForm => ({
   codigo: p.codigo ?? '', nombre: p.nombre, cliente: p.cliente ?? '', fase: p.fase ?? '', descripcion: p.descripcion ?? '',
-  fechaDesde: p.fechaDesde ?? '', fechaHasta: p.fechaHasta ?? '',
+  fechaDesde: p.fechaDesde ?? '', fechaHasta: p.fechaHasta ?? '', presupuesto: hoursInputText(p.presupuesto),
 })
 
 export default function GestionProyectosPage() {

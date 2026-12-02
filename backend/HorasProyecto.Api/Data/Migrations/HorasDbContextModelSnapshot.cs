@@ -209,6 +209,10 @@ namespace HorasProyecto.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("nombre");
 
+                    b.Property<double>("Presupuesto")
+                        .HasColumnType("REAL")
+                        .HasColumnName("presupuesto");
+
                     b.Property<string>("PropietarioEmail")
                         .HasColumnType("TEXT")
                         .HasColumnName("propietario_email");

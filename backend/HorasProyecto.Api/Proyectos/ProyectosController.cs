@@ -72,6 +72,7 @@ public sealed class AdminProyectosController(ProyectosService service) : Control
         new("descripcion", "Descripción", p => p.Descripcion),
         new("fechaDesde", "Válido desde", p => p.FechaDesde),
         new("fechaHasta", "Válido hasta", p => p.FechaHasta),
+        new("presupuesto", "Presupuesto (h)", p => p.Presupuesto),
         new("usuarios", "Usuarios asignados", p => p.Usuarios),
         new("horas", "Horas", p => p.Horas),
     ];

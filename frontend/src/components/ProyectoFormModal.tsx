@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import type { ProyectoForm } from '../api/types'
+import { hoursInputText, parseHours } from '../lib/format'
 import { Modal } from './Modal'
 import { useToast } from './Toast'
 
@@ -14,6 +15,7 @@ type Props = {
 }
 
 const CODIGO = /^[A-Za-z0-9]{0,10}$/
+const MAX_PRESUPUESTO = 1_000_000
 
 /** Alta y edición de proyectos (personales del usuario y, en admin, generales y personales). */
 export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }: Props) {
@@ -26,13 +28,16 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
     descripcion: initial?.descripcion ?? '',
     fechaDesde: initial?.fechaDesde ?? '',
     fechaHasta: initial?.fechaHasta ?? '',
+    presupuesto: initial?.presupuesto ?? '0',
   })
   const [saving, setSaving] = useState(false)
   const set = (k: keyof ProyectoForm) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const codigoOk = CODIGO.test(form.codigo) && (!general || form.codigo.trim() !== '')
   const fechasOk = !general || (!!form.fechaDesde && (!form.fechaHasta || form.fechaHasta >= form.fechaDesde))
-  const valido = form.nombre.trim() !== '' && codigoOk && fechasOk
+  const presupuesto = (form.presupuesto ?? '').trim() === '' ? 0 : parseHours(form.presupuesto ?? '')
+  const presupuestoOk = !general || (presupuesto !== null && presupuesto >= 0 && presupuesto <= MAX_PRESUPUESTO)
+  const valido = form.nombre.trim() !== '' && codigoOk && fechasOk && presupuestoOk
 
   async function save() {
     if (!valido) return
@@ -43,6 +48,7 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
         codigo: form.codigo.trim().toUpperCase(),
         fechaDesde: general ? form.fechaDesde : undefined,
         fechaHasta: general ? form.fechaHasta || undefined : undefined,
+        presupuesto: general ? String(presupuesto ?? 0) : undefined,
       })
       onClose()
     } catch (e) {
@@ -91,6 +97,13 @@ export function ProyectoFormModal({ title, general, initial, onSubmit, onClose }
             <label className="field">
               <span>Válido hasta (opcional)</span>
               <input className="input" type="date" value={form.fechaHasta} min={form.fechaDesde} onChange={set('fechaHasta')} />
+            </label>
+            <label className="field">
+              <span>Presupuesto (horas)</span>
+              <input className="input" inputMode="decimal" value={form.presupuesto} onChange={set('presupuesto')}
+                aria-invalid={!presupuestoOk} placeholder="0"
+                onBlur={() => presupuestoOk && setForm((f) => ({ ...f, presupuesto: hoursInputText(presupuesto ?? 0) }))} />
+              <small className={presupuestoOk ? 'hint' : 'hint hint-error'}>Horas presupuestadas; 0 si no tiene.</small>
             </label>
             {!fechasOk && form.fechaDesde && <small className="hint hint-error span-3">La fecha final no puede ser anterior a la inicial.</small>}
           </>

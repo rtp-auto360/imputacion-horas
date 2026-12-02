@@ -28,6 +28,9 @@ public sealed class Proyecto
     public DateOnly? FechaDesde { get; set; }
     public DateOnly? FechaHasta { get; set; }
 
+    /// <summary>Solo proyectos generales: horas presupuestadas (≥ 0, por defecto 0). En personales siempre 0.</summary>
+    public double Presupuesto { get; set; }
+
     public string CreadoPor { get; set; } = "";
     public DateTime CreadoEn { get; set; }
     public string? ModificadoPor { get; set; }

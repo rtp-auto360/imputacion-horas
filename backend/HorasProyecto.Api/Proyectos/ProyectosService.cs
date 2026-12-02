@@ -6,7 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HorasProyecto.Api.Proyectos;
 
-public sealed record ProyectoRequest(string? Codigo, string? Nombre, string? Cliente, string? Fase, string? Descripcion, DateOnly? FechaDesde, DateOnly? FechaHasta);
+/// <param name="Presupuesto">Solo generales. null = conservar el actual (0 si es nuevo); así la importación desde Excel no lo pisa.</param>
+public sealed record ProyectoRequest(
+    string? Codigo, string? Nombre, string? Cliente, string? Fase, string? Descripcion, DateOnly? FechaDesde, DateOnly? FechaHasta,
+    double? Presupuesto = null);
 
 /// <summary>Fila de "Mis proyectos": personales propios y generales asignados. Horas = las del usuario.</summary>
 public sealed record MiProyectoRow(
@@ -18,7 +21,7 @@ public sealed record ProyectoImputable(int Id, string? Codigo, string Nombre, st
 /// <summary>Fila de gestión de proyectos (admin). Horas = todas las de todos los usuarios.</summary>
 public sealed record ProyectoAdminRow(
     int Id, string? Codigo, string Nombre, string? Cliente, string? Fase, string? Descripcion, string Tipo,
-    string? PropietarioEmail, string? PropietarioNombre, DateOnly? FechaDesde, DateOnly? FechaHasta,
+    string? PropietarioEmail, string? PropietarioNombre, DateOnly? FechaDesde, DateOnly? FechaHasta, double Presupuesto,
     int Usuarios, double Horas, DateTime CreadoEn);
 
 public sealed record ImpactoBorrado(int ProyectoId, string Nombre, int Imputaciones, double Horas, int Usuarios);
@@ -135,7 +138,7 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         return await query
             .Select(p => new ProyectoAdminRow(
                 p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, p.Tipo == TipoProyecto.General ? TextoGeneral : TextoPersonal,
-                p.PropietarioEmail, p.PropietarioNombre, p.FechaDesde, p.FechaHasta,
+                p.PropietarioEmail, p.PropietarioNombre, p.FechaDesde, p.FechaHasta, p.Presupuesto,
                 p.Asignaciones.Count(),
                 p.Imputaciones.Sum(i => (double?)i.HorasRectificadas) ?? 0,
                 p.CreadoEn))
@@ -208,6 +211,8 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
         return p;
     }
 
+    public const double MaxPresupuesto = 1_000_000;
+
     internal static void Aplicar(Proyecto p, ProyectoRequest r)
     {
         var nombre = r.Nombre?.Trim();
@@ -243,11 +248,21 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
             }
             p.FechaDesde = r.FechaDesde;
             p.FechaHasta = r.FechaHasta;
+
+            if (r.Presupuesto is { } presupuesto)
+            {
+                if (double.IsNaN(presupuesto) || presupuesto < 0 || presupuesto > MaxPresupuesto)
+                {
+                    throw ApiException.BadRequest($"El presupuesto debe ser un número de horas entre 0 y {MaxPresupuesto:N0}.");
+                }
+                p.Presupuesto = Math.Round(presupuesto, 2);
+            }
         }
         else
         {
             p.FechaDesde = null;
             p.FechaHasta = null;
+            p.Presupuesto = 0;
         }
     }
 
@@ -311,6 +326,6 @@ public sealed class ProyectosService(HorasDbContext db, CurrentUser user, AuditS
 
     internal static object Snapshot(Proyecto p) => new
     {
-        p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta,
+        p.Id, p.Codigo, p.Nombre, p.Cliente, p.Fase, p.Descripcion, Tipo = Texto(p.Tipo), p.PropietarioEmail, p.FechaDesde, p.FechaHasta, p.Presupuesto,
     };
 }
